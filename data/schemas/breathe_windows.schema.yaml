@@ -1,0 +1,66 @@
+# Schema for a RESTRICTED input. Structure only -- no study values appear here.
+name: breathe_windows
+summary: Window-level (120 s) facial features for BREATHE.
+notes: One row per 120-second window. Required by the early-course and task-robustness analyses.
+format: CSV, UTF-8, comma-separated, one header row
+distributed_with_repository: false
+restriction: Participant-level study data. Not distributed. See docs/privacy_and_data_access.md for the
+  access procedure.
+expected_shape:
+  n_rows_in_published_analysis: 400
+  n_columns: 136
+required_columns:
+- name: subject_id
+  dtype: string
+  required: true
+- name: session_id
+  dtype: integer
+  required: true
+- name: task_idx
+  dtype: integer
+  required: true
+- name: window_idx_in_task
+  dtype: integer
+  required: true
+- name: has_face
+  dtype: boolean
+  required: true
+- name: n_frames_in_window
+  dtype: float
+  required: false
+- name: n_au_detected
+  dtype: float
+  required: false
+- name: mask_frame_rate
+  dtype: float
+  required: false
+- name: AU01_mean
+  dtype: float
+  required: false
+- name: AU02_mean
+  dtype: float
+  required: false
+- name: AU04_mean
+  dtype: float
+  required: false
+- name: AU05_mean
+  dtype: float
+  required: false
+- name: AU06_mean
+  dtype: float
+  required: false
+- name: AU07_mean
+  dtype: float
+  required: false
+- name: AU09_mean
+  dtype: float
+  required: false
+- name: AU10_mean
+  dtype: float
+  required: false
+- name: AU11_mean
+  dtype: float
+  required: false
+additional_columns: 41 further action-unit / head-pose feature columns follow the naming convention training_<across_session_agg>_<session_stat>_<CHANNEL>_<window_stat>,
+  e.g. training_sd_session_sd_AU17_mean. See data/derived/feature_naming.md.
+synthetic_example: data/example/breathe_windows.csv

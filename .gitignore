@@ -1,0 +1,140 @@
+# ---------------------------------------------------------------------------
+# Restricted data. NOTHING participant-level may ever be committed.
+# ---------------------------------------------------------------------------
+data/raw/
+data/restricted/
+data/derived/*
+!data/derived/.gitkeep
+!data/derived/README.md
+
+# Real path configuration (points at the secure data store)
+config/paths.yaml
+
+# Raw and processed recordings, and anything that could carry a face
+*.mp4
+*.mov
+*.MOV
+*.avi
+*.mkv
+*.jpg
+*.jpeg
+*.tif
+*.tiff
+*.dcm
+*_frames/
+*face_crops*/
+*upper_crops*/
+*processed_frames*/
+
+# Physiological and imaging raw formats
+*.acq
+*.edf
+*.mat
+*.nii
+*.nii.gz
+
+# Participant-level derivatives produced by the pipeline
+analysis_outputs/
+window_dataset.csv
+*subject_level_temporal_signatures*.csv
+*session_level_temporal_features*.csv
+*master_table*.csv
+*group_map*.csv
+*fold_predictions*.csv
+*predictions*.csv
+
+# Label / outcome files
+label/
+*_labels*.csv
+*_responder*.csv
+*cognition*.csv
+
+# ...but the SYNTHETIC example files must ship: without them a fresh clone cannot
+# exercise the example code path. They contain no study data -- every row carries a
+# SYNTHETIC_EXAMPLE_DATA_NOT_STUDY_DATA marker. Three of them match the label
+# patterns above by name only, so they are re-included explicitly.
+!data/example/
+!data/example/*.csv
+
+# Test and tooling caches
+.pytest_cache/
+
+# ---------------------------------------------------------------------------
+# Credentials
+# ---------------------------------------------------------------------------
+.env
+.env.*
+*.pem
+*.key
+*.p12
+credentials*
+secrets*
+*token*.json
+
+# ---------------------------------------------------------------------------
+# Archive and audit directories (internal only, never published)
+# ---------------------------------------------------------------------------
+paper_archive/
+paper_release_audit/
+original_snapshot/
+
+# ---------------------------------------------------------------------------
+# Model caches and large intermediates
+# ---------------------------------------------------------------------------
+*.onnx
+*.pt
+*.pth
+*.h5
+*.ckpt
+models/
+.cache/
+*.parquet
+*.feather
+
+# ---------------------------------------------------------------------------
+# Logs, runs, temporary figures
+# ---------------------------------------------------------------------------
+*.log
+logs/
+_runs/
+tmp/
+scratch/
+*_tmp.*
+*_draft.*
+temp_figures/
+
+# ---------------------------------------------------------------------------
+# Python
+# ---------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+env/
+
+# ---------------------------------------------------------------------------
+# Notebooks and editors
+# ---------------------------------------------------------------------------
+.ipynb_checkpoints/
+*-checkpoint.ipynb
+.vscode/
+.idea/
+*.swp
+*~
+
+# ---------------------------------------------------------------------------
+# Operating system
+# ---------------------------------------------------------------------------
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+desktop.ini

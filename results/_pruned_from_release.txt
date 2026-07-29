@@ -1,0 +1,68 @@
+Items excluded from results/final_metrics during publication packaging.
+All are preserved in the internal archive; none is the source of a reported number.
+See docs/reproducibility.md section 3 and docs/version_history.md.
+
+_retired_pre_audit/ (1 files)
+    superseded: pre-audit retirement notice
+b2_batch2/ (2 files)
+    superseded: fitted-logistic-regression era outputs
+d3_secondary_outcomes/ (3 files)
+    exploratory: secondary outcomes (fatigue, memory) -- not reported
+d4_em_specificity/ (9 files)
+    exploratory: EF vs episodic-memory domain specificity -- not reported
+d5_neural_fc/ (6 files)
+    exploratory: AU-functional-connectivity grounding -- not reported
+e1b_composite_score/ (2 files)
+    exploratory: alternative composite score -- not reported
+d1b_covariate_incremental/ (7 files)
+    stale: predates the final signature; Table S6 comes from d1c/e4
+v1_permutation/ (2 files)
+    superseded: earliest permutation null, replaced by fss_permutation
+v2_calibration_operating/ (3 files)
+    stale: holds pre-final-signature slope/intercept; MUST NOT be cited
+v3_sample_flow_quality/ (3 files)
+    stale: predates the final signature
+v4_selection_stability/ (4 files)
+    stale: predates the final signature
+v5_quality_confound/ (3 files)
+    stale: predates the final signature
+v6_cohort_comparison/ (2 files)
+    stale: predates the final signature
+a1_batch1/a1_c1_nested_vs_fixed.csv
+    superseded: fitted-LR nested-vs-fixed comparison
+a1_batch1/a1_c1_selection_stability.csv
+    superseded: fitted-LR era
+a1_batch1/a1_c4_external_scaling.csv
+    superseded: fitted-LR frozen/recalibrated comparison
+c_batch3/c4_fc_pca.csv
+    exploratory: neural functional connectivity -- not reported
+c_batch3/c4_pc4_loadings.csv
+    exploratory: neural functional connectivity -- not reported
+d1_main_prediction/d1_3a_hc_vs_mci_arm1_auroc.csv
+    stale: predates the final signature
+d1_main_prediction/d1_3a_hc_vs_mci_arm1_feature.csv
+    stale: predates the final signature
+d1_main_prediction/d1_3a_hc_vs_mci_arm1_responder.csv
+    stale: predates the final signature
+d1_main_prediction/d1_3b_across_mci_arms_auroc.csv
+    stale: predates the final signature
+d1_main_prediction/d1_3b_across_mci_arms_feature_anova.csv
+    stale: predates the final signature
+d1_main_prediction/d1_3b_across_mci_arms_loso.csv
+    stale: predates the final signature
+d1_main_prediction/d1_3b_across_mci_arms_responder.csv
+    stale: predates the final signature
+d1_main_prediction/d1_intervention_feature_anova.csv
+    stale: predates the final signature
+d1_main_prediction/d1_intervention_perarm_loso.csv
+    stale: predates the final signature
+d1_main_prediction/d1_intervention_responder_rate.csv
+    stale: predates the final signature
+d1_main_prediction/d1_main_prediction.png
+    per-analysis diagnostic plot, not a paper figure
+d2_early_session/d2_early_session.png
+    per-analysis diagnostic plot, not a paper figure
+e1_external_psopt/e1_external_roc.png
+    per-analysis diagnostic plot, not a paper figure
+e3_robust_directional/e3_robust_directional.png
+    per-analysis diagnostic plot, not a paper figure

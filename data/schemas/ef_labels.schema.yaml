@@ -1,0 +1,63 @@
+# Schema for a RESTRICTED input. Structure only -- no study values appear here.
+name: ef_labels
+summary: BREATHE executive-function pre/post outcomes (four-task EXAMINER composite).
+notes: One row per participant. ef_change is the primary continuous outcome; it is strongly right-skewed.
+format: CSV, UTF-8, comma-separated, one header row
+distributed_with_repository: false
+restriction: Participant-level study data. Not distributed. See docs/privacy_and_data_access.md for the
+  access procedure.
+expected_shape:
+  n_rows_in_published_analysis: 87
+  n_columns: 59
+required_columns:
+- name: subject_id
+  dtype: string
+  required: true
+- name: ef_pre
+  dtype: float
+  required: true
+- name: ef_post
+  dtype: float
+  required: true
+- name: ef_change
+  dtype: float
+  required: true
+- name: ef_responder
+  dtype: integer
+  required: false
+- name: AU01_mean
+  dtype: float
+  required: false
+- name: AU02_mean
+  dtype: float
+  required: false
+- name: AU04_mean
+  dtype: float
+  required: false
+- name: AU05_mean
+  dtype: float
+  required: false
+- name: AU06_mean
+  dtype: float
+  required: false
+- name: AU07_mean
+  dtype: float
+  required: false
+- name: AU09_mean
+  dtype: float
+  required: false
+- name: AU10_mean
+  dtype: float
+  required: false
+- name: AU11_mean
+  dtype: float
+  required: false
+- name: AU12_mean
+  dtype: float
+  required: false
+- name: AU14_mean
+  dtype: float
+  required: false
+additional_columns: 40 further action-unit / head-pose feature columns follow the naming convention training_<across_session_agg>_<session_stat>_<CHANNEL>_<window_stat>,
+  e.g. training_sd_session_sd_AU17_mean. See data/derived/feature_naming.md.
+synthetic_example: data/example/ef_labels.csv

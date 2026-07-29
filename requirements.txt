@@ -1,0 +1,20 @@
+# Runtime dependencies for stages 2-14 (the analysis, figures and tables).
+# Versions are the lower bounds tested; see environment.yml for the exact
+# environment used to produce the published results.
+numpy>=1.24
+pandas>=2.0
+scipy>=1.10
+scikit-learn>=1.3
+statsmodels>=0.14
+matplotlib>=3.7
+PyYAML>=6.0
+python-docx>=1.1
+
+# Stage 1 only (building features from raw recordings). Not needed if you already
+# have the participant-level feature table.
+# py-feat==2.0.2
+# torch>=2.0
+# opencv-python>=4.8
+
+# Testing
+pytest>=7.4

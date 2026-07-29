@@ -1,0 +1,11 @@
+cohort,interval,base_model,covariates,n,base_R2,R2_with_FSS,delta_R2,partial_F,partial_F_p,base_auroc,auroc_with_FSS,delta_auroc,delta_auroc_ci95
+BREATHE,first 25%,Behavioral,"mean within-session fatigue change, mean task accuracy, IIV-RT",68,0.295,0.423,0.128,13.96,<0.001,0.456,0.61,0.154,-0.00 to 0.31
+BREATHE,first 25%,Baseline characteristics,"age, sex, education years, ADSCT",70,0.247,0.306,0.059,5.43,0.023,0.744,0.797,0.053,-0.01 to 0.12
+BREATHE,first 25%,Baseline characteristics + baseline EF,"age, sex, education years, ADSCT, baseline EF",70,0.66,0.728,0.068,15.71,<0.001,0.809,0.848,0.04,-0.03 to 0.11
+BREATHE,first 50%,Behavioral,"mean within-session fatigue change, mean task accuracy, IIV-RT",78,0.228,0.403,0.175,21.35,<0.001,0.432,0.768,0.336,0.18 to 0.49
+BREATHE,first 50%,Baseline characteristics,"age, sex, education years, ADSCT",81,0.228,0.302,0.074,7.98,0.006,0.741,0.839,0.097,0.02 to 0.19
+BREATHE,first 50%,Baseline characteristics + baseline EF,"age, sex, education years, ADSCT, baseline EF",81,0.642,0.703,0.061,15.21,<0.001,0.821,0.889,0.068,0.00 to 0.15
+BREATHE,full course,Behavioral,"mean within-session fatigue change, mean task accuracy, IIV-RT",84,0.228,0.421,0.193,26.32,<0.001,0.447,0.782,0.335,0.18 to 0.48
+BREATHE,full course,Baseline characteristics,"age, sex, education years, ADSCT",85,0.202,0.277,0.075,8.19,0.005,0.699,0.808,0.109,0.02 to 0.20
+BREATHE,full course,Baseline characteristics + baseline EF,"age, sex, education years, ADSCT, baseline EF",85,0.639,0.689,0.05,12.57,<0.001,0.81,0.869,0.06,-0.01 to 0.14
+PSOPT,full course,Baseline characteristics + baseline EF (external),"age, sex, education, baseline EF (ADSCT and behavioral measures unavailable)",36,0.226,0.253,0.027,[not stored],0.305,0.696,0.742,0.046,[not stored; exploratory]

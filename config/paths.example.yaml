@@ -1,0 +1,73 @@
+# ---------------------------------------------------------------------------
+# Path configuration TEMPLATE.
+#
+# Copy this file to config/paths.yaml and edit the locations below.
+# config/paths.yaml is git-ignored, because in a real deployment it points at
+# restricted participant-level data.
+#
+#   cp config/paths.example.yaml config/paths.yaml
+#
+# NONE of the input files listed here is distributed with this repository.
+# Each one contains participant-level study data. Their required columns and
+# dtypes are documented in data/schemas/. Synthetic, clearly-labelled example
+# files matching those schemas are provided in data/example/ so that the code
+# paths can be exercised without access to study data.
+#
+# See docs/privacy_and_data_access.md for the data-access procedure.
+# ---------------------------------------------------------------------------
+
+# Root beneath which the restricted study data live. Relative paths are
+# interpreted relative to the repository root. Point this at your secure store.
+#
+# To exercise the pipeline with the synthetic examples instead, set:
+#   data_root: data/example
+data_root: data/example
+
+inputs:
+  # --- BREATHE (development cohort, n = 87 in the primary analysis) ---
+
+  # Participant-level table of the 2,208 candidate multiscale facial features.
+  # Produced by scripts/01_build_features.py. Schema:
+  #   data/schemas/breathe_signatures.schema.yaml
+  breathe_signatures: breathe_subject_signatures.csv
+
+  # Window-level (120 s) aligned facial features, used by the interval,
+  # early-course and task-robustness analyses.
+  # Schema: data/schemas/breathe_windows.schema.yaml
+  breathe_windows: breathe_windows_aligned_120s.csv
+
+  # Executive-function pre/post outcome file (four-task EXAMINER composite).
+  # Schema: data/schemas/ef_labels.schema.yaml
+  ef_labels: breathe_ef_pre_post_labels.csv
+
+  # Episodic-memory pre/post outcomes (used only by the exploratory
+  # domain-specificity analysis, which is not reported in the paper).
+  em_labels: breathe_memory_pre_post_labels.csv
+
+  # Demographics, cognitive status, randomisation arm and baseline covariates.
+  # Schema: data/schemas/breathe_merged.schema.yaml
+  breathe_merged: breathe_covariates.csv
+
+  # --- PSOPT (external-validation cohort, n = 39) ---
+
+  # Participant-level facial signatures.
+  # Schema: data/schemas/psopt_signatures.schema.yaml
+  psopt_signatures: psopt_subject_signatures.csv
+
+  # Window-level (120 s) facial features.
+  # Schema: data/schemas/psopt_windows.schema.yaml
+  psopt_windows: psopt_windows.csv
+
+  # Executive-function responder labels (four-task TabCAT composite).
+  # Schema: data/schemas/psopt_labels.schema.yaml
+  psopt_labels: psopt_ef_responder_labels.csv
+
+outputs:
+  # Working directory for generated analysis outputs. Created if absent.
+  # Intermediate and participant-level derivatives land here and are
+  # git-ignored; only the curated subset collected into results/ is published.
+  working_dir: analysis_outputs
+
+  # Directory holding the published, non-identifiable subset of results
+  # (figures, tables, aggregate metrics) that ships with the repository.
+  published_dir: results

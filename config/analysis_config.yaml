@@ -1,0 +1,106 @@
+# ---------------------------------------------------------------------------
+# Analysis configuration.
+#
+# These values reproduce the published analysis. Changing any of them produces a
+# DIFFERENT analysis from the one reported in the paper; the reproducibility
+# tests in tests/ assert the published values.
+# ---------------------------------------------------------------------------
+
+# Random seed for every stochastic procedure (bootstrap, permutation, any
+# resampling). Fixed at 42 throughout.
+seed: 42
+
+feature_construction:
+  # Facial windows are 120 s of continuous training-session video.
+  window_seconds: 120
+  # Action units estimated with py-feat. Version 2.0.2 was used for the paper;
+  # the v1 (XGBoost) AU detector was retained after the v2 (ConvNeXt) detector
+  # was found to underperform it.
+  pyfeat_version: "2.0.2"
+  au_detector: "xgb"
+  # 20 action-unit channels + 3 head-pose channels = 23 channels.
+  # 4 across-session aggregations x 12 session-level statistics x 23 channels
+  # x 2 window-level statistics = 2,208 candidate features.
+  n_candidate_features: 2208
+
+quality_control:
+  # Channels excluded before screening: near-constant AUs and head pose.
+  # 4 channels x 96 features per channel = 384 features removed -> 1,824 eligible.
+  exclude_channels: ["AU11", "Pitch", "Roll", "Yaw"]
+  # A channel is flagged near-constant when its interquartile range falls below
+  # this fraction of the full intensity scale.
+  range_threshold: 0.10
+  n_eligible_features: 1824
+
+feature_selection:
+  # Screening statistic. Spearman only: the EF-change outcome is strongly
+  # right-skewed (Shapiro p ~ 3e-11, skew 3.35) and 82% of candidate features
+  # are non-normal, so a rank statistic is used throughout.
+  screen_statistic: spearman
+  screen_alpha: 0.05
+  n_screened: 187
+  # Per-AU deduplication: keep the feature with the largest |biweight
+  # midcorrelation| within each action unit.
+  dedup_statistic: biweight_midcorrelation
+  n_after_dedup: 17
+  # Signature size, fixed a priori by requiring at least 10 events per variable.
+  k: 3
+  # Require the signature to span both association directions.
+  bidirectional_coverage: true
+  decorrelation_threshold: 0.7
+
+fss:
+  # The marker of record. Equal weights; fixed signs; no fitted feature weights.
+  features:
+    - training_sd_early_late_change_AU10_mean
+    - training_sd_session_sd_AU17_mean
+    - training_median_session_median_AU05_mean
+  directions: [-1, -1, 1]
+  equal_weights: true
+
+probability_link:
+  # Locked univariable link, fitted on the development cohort only.
+  #   logit(p) = intercept + slope * FSS
+  # Two fitted parameters in total. Monotone, so AUROC is identical on the FSS
+  # and probability scales; discrimination is computed from the FSS directly.
+  intercept: 0.6126
+  slope: 1.6002
+  # Nominal operating threshold on predicted probability.
+  threshold: 0.50
+
+validation:
+  # Internal: leave-one-subject-out, with every outcome-informed step (screening,
+  # deduplication, selection, direction alignment, standardisation) repeated
+  # inside each training fold.
+  internal_scheme: leave_one_subject_out
+  # External standardisation modes.
+  #   frozen       -- development standardisation applied unchanged (primary)
+  #   recalibrated -- standardisation re-estimated from the external PREDICTOR
+  #                   distribution alone; outcome-independent (sensitivity)
+  external_modes: [frozen, recalibrated]
+  bootstrap_iterations: 2000
+
+permutation:
+  iterations: 1000
+  sided: one
+  # Internal: permute the outcome and re-run the ENTIRE pipeline including
+  # feature selection. External: conditional on the locked signature.
+  internal_reruns_selection: true
+  external_reruns_selection: false
+
+early_course:
+  # Fractions of each participant's training course used for the early-course
+  # analyses. Features are rebuilt from window-level data for each interval.
+  intervals: [0.25, 0.50, 1.00]
+
+figures:
+  # Optional directory of .ttf files to register with matplotlib. The published
+  # figures use Carlito, the metric-compatible open substitute for Calibri.
+  # If no font is found, matplotlib's default sans-serif is used and figures
+  # still render -- only the typeface differs.
+  font_dir: config/fonts
+  font_size: 16
+  dpi: 300
+  # Cohort colours.
+  breathe_color: "#007C92"
+  psopt_color: "#009B76"

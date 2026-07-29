@@ -1,0 +1,24 @@
+analysis_type,task_included_or_excluded,interval,n,auroc,auroc_ci95,continuous_association_spearman,p
+Complete task set,all included,full course,88,0.783,0.69 to 0.88,0.47,<0.001
+Single task only,only MOT,full course,88,0.755,0.65 to 0.85,0.367,<0.001
+Single task only,only RSVP,full course,88,0.725,0.62 to 0.83,0.273,0.010
+Single task only,only Search,full course,87,0.743,0.63 to 0.84,0.357,<0.001
+Single task only,only Sweeps,full course,79,0.707,0.58 to 0.82,0.317,0.004
+Single task only,only UFOV,full course,74,0.675,0.54 to 0.80,0.268,0.021
+Leave-one-task-out,excluding MOT,full course,88,0.78,0.68 to 0.88,0.468,<0.001
+Leave-one-task-out,excluding RSVP,full course,88,0.77,0.67 to 0.87,0.451,<0.001
+Leave-one-task-out,excluding Search,full course,88,0.754,0.66 to 0.85,0.435,<0.001
+Leave-one-task-out,excluding Sweeps,full course,88,0.749,0.65 to 0.85,0.406,<0.001
+Leave-one-task-out,excluding UFOV,full course,88,0.766,0.67 to 0.86,0.427,<0.001
+Complete task set,all included,first 25%,71,0.672,0.54 to 0.79,0.307,0.009
+Leave-one-task-out,excluding MOT,first 25%,69,0.654,0.53 to 0.78,0.264,0.028
+Leave-one-task-out,excluding RSVP,first 25%,70,0.617,0.47 to 0.75,0.248,0.038
+Leave-one-task-out,excluding Search,first 25%,71,0.64,0.50 to 0.77,0.246,0.039
+Leave-one-task-out,excluding Sweeps,first 25%,71,0.656,0.51 to 0.78,0.279,0.018
+Leave-one-task-out,excluding UFOV,first 25%,71,0.68,0.55 to 0.80,0.303,0.010
+Complete task set,all included,first 50%,82,0.761,0.65 to 0.86,0.439,<0.001
+Leave-one-task-out,excluding MOT,first 50%,82,0.732,0.62 to 0.84,0.394,<0.001
+Leave-one-task-out,excluding RSVP,first 50%,82,0.743,0.63 to 0.85,0.413,<0.001
+Leave-one-task-out,excluding Search,first 50%,82,0.761,0.65 to 0.86,0.426,<0.001
+Leave-one-task-out,excluding Sweeps,first 50%,82,0.739,0.62 to 0.85,0.37,<0.001
+Leave-one-task-out,excluding UFOV,first 50%,82,0.744,0.63 to 0.85,0.374,<0.001

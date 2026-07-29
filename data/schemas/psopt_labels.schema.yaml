@@ -1,0 +1,62 @@
+# Schema for a RESTRICTED input. Structure only -- no study values appear here.
+name: psopt_labels
+summary: PSOPT executive-function responder labels (four-task TabCAT composite).
+notes: usable_strict must be True for a participant to enter the external validation.
+format: CSV, UTF-8, comma-separated, one header row
+distributed_with_repository: false
+restriction: Participant-level study data. Not distributed. See docs/privacy_and_data_access.md for the
+  access procedure.
+expected_shape:
+  n_rows_in_published_analysis: 39
+  n_columns: 22
+required_columns:
+- name: subject_id
+  dtype: string
+  required: true
+- name: ef_change
+  dtype: float
+  required: true
+- name: ef_responder
+  dtype: float
+  required: true
+- name: usable_strict
+  dtype: boolean
+  required: true
+- name: has_face
+  dtype: boolean
+  required: false
+- name: ef_T1
+  dtype: float
+  required: false
+- name: dotcount_T1
+  dtype: float
+  required: false
+- name: flanker_T1
+  dtype: float
+  required: false
+- name: runningdots_T1
+  dtype: float
+  required: false
+- name: setshift_T1
+  dtype: float
+  required: false
+- name: ef_T2
+  dtype: float
+  required: false
+- name: dotcount_T2
+  dtype: float
+  required: false
+- name: flanker_T2
+  dtype: float
+  required: false
+- name: runningdots_T2
+  dtype: float
+  required: false
+- name: setshift_T2
+  dtype: float
+  required: false
+- name: ef_T3
+  dtype: float
+  required: false
+additional_columns: none
+synthetic_example: data/example/psopt_labels.csv

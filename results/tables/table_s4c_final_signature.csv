@@ -1,0 +1,4 @@
+feature_name,AU,plain_language_definition,FSS_sign,spearman_rho,abs_biweight_midcorrelation,nested_LOSO_AU_selection_frequency,distribution_median_IQR,n_nonmissing
+training_sd_early_late_change_AU10_mean,AU10,Across-session SD of the within-session early-to-late change in window-mean AU10 intensity,-1,-0.357,0.375,99%,0.077 (0.050-0.100),89
+training_sd_session_sd_AU17_mean,AU17,Across-session SD of the within-session SD of window-mean AU17 intensity,-1,-0.399,0.355,100%,0.010 (0.007-0.014),90
+training_median_session_median_AU05_mean,AU05,Across-session median of the within-session median of window-mean AU05 intensity,1,0.308,0.324,97%,0.388 (0.364-0.410),90

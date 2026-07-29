@@ -1,0 +1,6 @@
+{
+  "intercept": 0.6125737599032024,
+  "slope": 1.6002156200091004,
+  "n_fitted_parameters": 2,
+  "note": "Fitted on the development cohort only. Monotone, so AUROC is identical on the FSS and probability scales."
+}

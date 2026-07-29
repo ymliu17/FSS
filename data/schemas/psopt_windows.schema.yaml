@@ -1,0 +1,63 @@
+# Schema for a RESTRICTED input. Structure only -- no study values appear here.
+name: psopt_windows
+summary: Window-level (120 s) facial features for PSOPT.
+notes: One row per 120-second window.
+format: CSV, UTF-8, comma-separated, one header row
+distributed_with_repository: false
+restriction: Participant-level study data. Not distributed. See docs/privacy_and_data_access.md for the
+  access procedure.
+expected_shape:
+  n_rows_in_published_analysis: 300
+  n_columns: 50
+required_columns:
+- name: subject_id
+  dtype: string
+  required: true
+- name: session_id
+  dtype: integer
+  required: true
+- name: task_idx
+  dtype: integer
+  required: true
+- name: window_idx_in_task
+  dtype: integer
+  required: true
+- name: AU01_mean
+  dtype: float
+  required: false
+- name: AU01_std
+  dtype: float
+  required: false
+- name: AU02_mean
+  dtype: float
+  required: false
+- name: AU02_std
+  dtype: float
+  required: false
+- name: AU04_mean
+  dtype: float
+  required: false
+- name: AU04_std
+  dtype: float
+  required: false
+- name: AU05_mean
+  dtype: float
+  required: false
+- name: AU05_std
+  dtype: float
+  required: false
+- name: AU06_mean
+  dtype: float
+  required: false
+- name: AU06_std
+  dtype: float
+  required: false
+- name: AU07_mean
+  dtype: float
+  required: false
+- name: AU07_std
+  dtype: float
+  required: false
+additional_columns: 41 further action-unit / head-pose feature columns follow the naming convention training_<across_session_agg>_<session_stat>_<CHANNEL>_<window_stat>,
+  e.g. training_sd_session_sd_AU17_mean. See data/derived/feature_naming.md.
+synthetic_example: data/example/psopt_windows.csv

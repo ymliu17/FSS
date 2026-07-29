@@ -1,0 +1,56 @@
+# Schema for a RESTRICTED input. Structure only -- no study values appear here.
+name: breathe_merged
+summary: BREATHE demographics, cognitive status, randomisation arm and baseline covariates.
+notes: 'Long format: one row per participant-session. Covariates are constant within participant.'
+format: CSV, UTF-8, comma-separated, one header row
+distributed_with_repository: false
+restriction: Participant-level study data. Not distributed. See docs/privacy_and_data_access.md for the
+  access procedure.
+expected_shape:
+  n_rows_in_published_analysis: 300
+  n_columns: 72
+required_columns:
+- name: subject_id
+  dtype: integer
+  required: true
+- name: session
+  dtype: integer
+  required: true
+- name: RMSSD_rest
+  dtype: float
+  required: false
+- name: RMSSD_task
+  dtype: float
+  required: false
+- name: randomization
+  dtype: integer
+  required: false
+- name: cognitive_status
+  dtype: integer
+  required: false
+- name: RMSSD_delta
+  dtype: float
+  required: false
+- name: adsct_jack.1
+  dtype: float
+  required: false
+- name: executive_composite.1
+  dtype: float
+  required: false
+- name: cal_total_adl
+  dtype: integer
+  required: false
+- name: gds15_total
+  dtype: integer
+  required: false
+- name: age_demo
+  dtype: integer
+  required: false
+- name: gender_demo
+  dtype: integer
+  required: false
+- name: ethinicity_demo
+  dtype: integer
+  required: false
+additional_columns: none
+synthetic_example: data/example/breathe_merged.csv

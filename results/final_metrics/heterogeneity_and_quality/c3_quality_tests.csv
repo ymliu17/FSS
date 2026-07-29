@@ -1,0 +1,17 @@
+test,stat,value
+valid_windows~cog,MWU_p,0.34186624905430896
+valid_windows~sex,MWU_p,0.8485207640936634
+valid_windows~age,spearman_r,0.15829535987889334
+AU10~valid_windows,spearman_r,0.018306707011142617
+AU17~valid_windows,spearman_r,-0.05610790299972411
+AU05~valid_windows,spearman_r,-0.16693996084162338
+ef_change~valid_windows,spearman_r,0.001277983967163053
+n_sessions~cog,MWU_p,0.4788456205587883
+n_sessions~sex,MWU_p,0.5658447836538505
+n_sessions~age,spearman_r,0.040185983356675774
+AU10~n_sessions,spearman_r,-0.010829518255721966
+AU17~n_sessions,spearman_r,0.02763888731153628
+AU05~n_sessions,spearman_r,0.026427846794609838
+ef_change~n_sessions,spearman_r,0.0958306547366002
+FSS~ef_change | quality-adjusted,partial_r,0.3067252571166821
+FSS~ef_change | quality-adjusted,partial_p,0.0036537417822053646

@@ -1,0 +1,5 @@
+cohort_analysis,n,model_status,auroc,ci95,spearman_rho,spearman_p,brier,calib_slope,calib_intercept
+BREATHE nested LOSO (FSS),87,"features, direction alignment and scaling re-derived within each fold",0.768,0.66-0.86,0.419,5.34e-05,,,
+BREATHE fixed-signature (FSS),87,features fixed on the full development cohort; development scaling,0.796,0.70-0.89,0.488,1.67e-06,0.182,1.00 (by construction),0.00 (by construction)
+PSOPT frozen (FSS),39,locked FSS formula + locked link; frozen standardisation,0.781,0.60-0.93,0.303,0.060,0.248,0.71,1.33
+PSOPT recalibrated (FSS),39,locked FSS formula + locked link; standardisation re-estimated (outcome-independent),0.79,0.60-0.94,0.323,0.045,0.167,1.19,0.27

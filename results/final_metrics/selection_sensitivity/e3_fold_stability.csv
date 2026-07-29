@@ -1,0 +1,15 @@
+metric,value
+AU_AU10_freq,0.989
+AU_AU17_freq,0.977
+AU_AU04_freq,0.83
+AU_AU05_freq,0.148
+AU_AU20_freq,0.034
+AU_AU06_freq,0.011
+AU_AU15_freq,0.011
+feat_training_sd_early_late_change_AU10_mean,0.989
+feat_training_sd_session_sd_AU17_mean,0.943
+feat_training_median_early_late_change_AU04_mean,0.818
+positive_slot_AU04,0.83
+coverage_constraint_binds,0.977
+full_set_recovery,0.761
+n_folds,88.0

@@ -1,0 +1,6 @@
+stage,n_entering,n_retained,criterion
+1. Candidate multiscale features,-,2208,4 across-session aggregations x 12 session-level statistics x 23 channels x 2 window-level statistics
+2. Channel-level quality control,2208,1824,remove head-pose channels (Pitch/Roll/Yaw) and near-constant AU channels (AU11)
+3. Spearman screen vs continuous EF change,1824,187,"Spearman rank correlation p < 0.05 (development-stage filter, not confirmatory)"
+4. Within-AU deduplication,187,17,"retain, per AU, the feature with the largest |biweight midcorrelation|"
+5. Final signature,17,3,top-K by |biweight midcorrelation| with K=3 fixed a priori (EPV>=10) and bidirectional-coverage constraint

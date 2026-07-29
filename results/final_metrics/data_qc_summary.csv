@@ -1,0 +1,11 @@
+metric,value
+n_window_rows,13253.0
+n_subjects,103.0
+median_sessions_per_subject,7.0
+min_sessions_per_subject,1.0
+max_sessions_per_subject,8.0
+median_windows_per_subject_session_task,5.0
+ef_outcome_available,90.0
+em_outcome_available,90.0
+ef_responder_rate,0.6111111111111112
+em_responder_rate,0.5555555555555556

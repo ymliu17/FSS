@@ -1,0 +1,10 @@
+analysis,n,status,auroc,ci,rho,rho_p,brier,slope,intercept
+BREATHE nested LOSO (FSS),87,features+directions+scaling re-derived per fold,0.768,0.66-0.86,0.419,5.34e-05,,,
+BREATHE fixed-signature (FSS),87,features fixed; scaling from development,0.796,0.70-0.89,0.488,1.67e-06,0.182,1.00 (by construction),0.00 (by construction)
+PSOPT frozen (FSS),39,locked FSS formula + locked link; frozen standardisation,0.781,0.60-0.93,0.303,0.060,0.248,0.71,1.33
+PSOPT recalibrated (FSS),39,locked FSS formula + locked link; standardisation re-estimated (outcome-independent),0.79,0.60-0.94,0.323,0.045,0.167,1.19,0.27
+BREATHE first 25% (FSS),71,interval-rebuilt features; internal,0.672,0.54-0.79,0.307,0.00926,,,
+BREATHE first 50% (FSS),82,interval-rebuilt features; internal,0.761,0.65-0.86,0.439,3.77e-05,,,
+BREATHE full course (FSS),88,interval-rebuilt features; internal,0.783,0.69-0.88,0.47,3.91e-06,,,
+"PSOPT first 25% (FSS, recalibrated)",39,interval-rebuilt; outcome-independent recalibration,0.741,0.52-0.92,0.346,0.031,,,
+"PSOPT first 50% (FSS, recalibrated)",39,interval-rebuilt; outcome-independent recalibration,0.793,0.61-0.94,0.319,0.048,,,

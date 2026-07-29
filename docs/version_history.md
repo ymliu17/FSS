@@ -1,0 +1,88 @@
+# Version history
+
+## 1.0.0 — 2026-07-28 — initial public release
+
+Packaged for publication from the internal analysis project. The equal-weight Facial Signature Score
+is the marker of record.
+
+### Analysis lineage
+
+The reported analysis is the last of several development lines. The earlier ones are preserved in the
+internal archive, not here, but the sequence matters for anyone comparing this repository against
+earlier drafts or preprints:
+
+| Stage | What it was | Why superseded |
+|---|---|---|
+| Cross-cohort screening (AU04 + AU10) | features screened using both cohorts | not a strict external validation: selection saw the validation cohort |
+| Dual-statistic screen (Pearson **and** Spearman concordance) | required both statistics to agree | non-standard; with a strongly skewed outcome the rank statistic alone is the defensible choice |
+| Fitted three-feature logistic regression | feature weights estimated from data | overfitted at n = 87; the equal-weight composite beat it on every internal and external metric |
+| {AU10, AU17, AU04} signature | third feature from the parametric screen | under the Spearman-only screen AU05 replaces AU04: more stable (97% vs 81% reselection) and better discrimination |
+| **{AU10, AU17, AU05} equal-weight FSS** | **current** | — |
+
+Two consequences worth stating plainly:
+
+- Adopting the equal-weight FSS raised the internal full-pipeline permutation p from 0.064
+  (not significant) to **0.030** (significant). The composite is not merely simpler; it is better.
+- AU04 is retained as `PEARSON_3AU` in `facial_signature.core` for the sensitivity comparison and is
+  documented as historical. Tests enforce that it cannot become the marker.
+
+### Packaging changes
+
+Made during publication packaging. None changes a reported number; the reproduction table in
+`docs/reproducibility.md` is the evidence.
+
+**Structure**
+- Library split into `src/facial_signature/`. The two substantial modules — the shared core and the
+  feature-construction engine — were moved **verbatim**; the remaining modules are documented
+  namespaces that re-export from the core rather than reimplementing anything.
+- The single script that performed development, internal validation, external validation and the
+  interval analyses was split into stages 03–06, with the computation factored into
+  `facial_signature.pipeline`. Verified by reproducing every published value exactly.
+- Two byte-identical copies of the interval-cutting and signature-rebuilding helpers were
+  consolidated into `facial_signature.intervals`.
+- Four single-line shim scripts were merged into `01_build_features.py` as subcommands.
+
+**Correctness of the build**
+- **Exactly one script now owns each output file.** Previously three scripts wrote the same Figure 2
+  filenames and two wrote Figure S2, so results depended on undocumented run order and a
+  later-running superseded script would silently revert a figure. The Figure S2 block was removed
+  from the supplementary-figures script, and the Table S5A/S5B writes from the tables script.
+- The superseded fitted-logistic permutation nulls, task-robustness table, and Figure 2 variants were
+  archived rather than released.
+- A dead read of a superseded results file was removed from the supplementary-document builder. It
+  was verified to be unused, so no superseded value ever reached the document.
+
+**Paths and configuration**
+- All absolute paths removed. Restricted input locations resolve through `config/paths.yaml`; the
+  font directory through `config/analysis_config.yaml`. No released file contains a local username.
+- Missing restricted inputs now fail with an error naming the file and its schema, instead of
+  producing an empty result.
+
+**Naming**
+- Version history removed from filenames: `figure2_new` → `figure_2_fss_validation`,
+  `make_task_ci_fss.py` → `08_run_task_robustness.py`, `C_batch3_audit.py` →
+  `09_run_heterogeneity.py`, `MANUSCRIPT_METHODS_CLEAN.md` → `methods.md`, and others. The full
+  mapping is in the internal audit's rename map.
+- `dual_stat_screen` renamed to `spearman_screen`, since the Pearson gate had been removed while the
+  name still implied it. A deprecated alias is retained so archived scripts still run.
+
+**Documentation and tests**
+- Added the test suite, five documentation files, input schemas, synthetic example data, environment
+  and packaging specifications, and git-safety configuration.
+- The stale docstring on the core module — which still described the AU04 signature and the
+  dual-statistic screen — was rewritten. This was the most misleading artefact in the codebase: the
+  code was current and the documentation was two revisions behind.
+
+### Known limitations at release
+
+Recorded in full in `docs/reproducibility.md` §3:
+
+- Figure 1 is an externally-authored schematic and is not reproducible from this repository.
+- Four sensitivity/quality-control outputs predate the final signature and were not re-run. None is
+  the source of a reported number; the calibration/operating-point file in particular must not be
+  cited.
+- Two values (Table S4C selection frequencies, Figure S1 flow counts) are hard-coded rather than read
+  from generated files. Both are accurate as reported.
+- Four implemented analyses (episodic-memory specificity, neural functional connectivity, secondary
+  outcomes, an alternative composite) are not reported in the paper and are archived as exploratory
+  rather than released.

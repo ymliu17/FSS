@@ -1,0 +1,5 @@
+cohort_subgroup,comparison,n,prognostic_FSS_beta,ci95,main_effect_p,interaction_term,interaction_p,partial_R2,robust_se
+"BREATHE, all participants",3 randomised arms,88,0.3,0.11-0.50,0.002,FSS x arm (omnibus),0.38,0.023,HC3
+"BREATHE, MCI only",3 randomised arms,60,0.34,0.08-0.60,[see note],FSS x arm (omnibus),0.397,0.031,HC3
+"BREATHE, CCT+RFB arm (mixed status)",cognitively unimpaired vs MCI,51,0.28,0.01-0.55,[see note],FSS x cognitive status,0.619,0.003,HC3
+PSOPT,CCT+interface vs mental-leisure control,40,0.33,-0.04-0.71,0.083,FSS x arm,0.46,,HC3

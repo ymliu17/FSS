@@ -1,0 +1,10 @@
+au,direction,abs_biweight,feature
+AU10,-1.0,0.37526444050879176,training_sd_early_late_change_AU10_mean
+AU17,-1.0,0.3546900780683745,training_sd_session_sd_AU17_mean
+AU20,-1.0,0.3253787570534506,training_median_session_sd_AU20_mean
+AU12,-1.0,0.3091676547721798,training_median_session_range_AU12_mean
+AU14,-1.0,0.2801243074099845,training_sd_session_min_AU14_mean
+AU25,-1.0,0.2442984008819146,training_sd_early_late_change_AU25_mean
+AU01,-1.0,0.2169932505915451,training_mean_session_iqr_AU01_std
+AU04,1.0,0.20838839020914807,training_median_early_late_change_AU04_mean
+AU05,1.0,0.1969794083529053,training_median_session_min_AU05_std

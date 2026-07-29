@@ -1,0 +1,11 @@
+item,value
+Marker of record,Equal-weight Facial Signature Score (FSS); no fitted feature weights
+FSS formula,FSS = [-z(training_sd_early_late_change_AU10_mean) - z(training_sd_session_sd_AU17_mean) + z(training_median_session_median_AU05_mean)] / 3
+"Probability link (locked, development-fitted)",logit(p) = +0.6126 +1.6002 x FSS
+Discrimination,AUROC of the FSS; the link is monotone so AUROC is identical on the probability scale
+Standardisation,z-scoring of each feature; parameters estimated on development data only (frozen) or re-estimated from the external predictor distribution alone (recalibration sensitivity analysis)
+Nominal operating threshold,0.50 (predicted probability)
+Secondary continuous model,"Ridge regression (alpha = 1.0) on z-scored EF change, retained as a secondary predictive analysis"
+"Development scaling (mean, SD): training_sd_early_late_change_AU10_mean","0.0767, 0.0370"
+"Development scaling (mean, SD): training_sd_session_sd_AU17_mean","0.0110, 0.0058"
+"Development scaling (mean, SD): training_median_session_median_AU05_mean","0.3890, 0.0369"

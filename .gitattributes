@@ -1,0 +1,19 @@
+# Normalise line endings for text.
+* text=auto eol=lf
+
+*.py    text diff=python
+*.md    text
+*.yaml  text
+*.yml   text
+*.csv   text
+*.cff   text
+
+# Binary: never diff or attempt to merge.
+*.pdf   binary
+*.png   binary
+*.docx  binary
+*.xlsx  binary
+*.ttf   binary
+
+# Keep generated tables out of language statistics.
+results/**  linguist-generated=true

@@ -1,0 +1,52 @@
+cff-version: 1.2.0
+message: "If you use this software or the Facial Signature Score, please cite both the software and the paper."
+title: "facial-signature: an equal-weight facial action-unit signature predicting executive-function response to digital cognitive training"
+version: 1.0.0
+type: software
+license: MIT
+abstract: >-
+  Reference implementation of the equal-weight Facial Signature Score (FSS), a
+  three-feature facial action-unit marker that predicts executive-function
+  response to digital cognitive interventions in older adults. Developed on the
+  BREATHE cohort and externally validated on the PSOPT cohort.
+keywords:
+  - facial action units
+  - executive function
+  - cognitive training
+  - clinical prediction model
+  - external validation
+  - digital health
+
+# TO CONFIRM: complete the author list, ORCIDs, and the release date before upload.
+authors:
+  - family-names: "[TO CONFIRM]"
+    given-names: "[TO CONFIRM]"
+    email: "yl2025@stanford.edu"
+    affiliation: "Stanford University"
+    # orcid: "https://orcid.org/0000-0000-0000-0000"
+
+# TO CONFIRM after acceptance: journal, volume, pages, DOI, and publication year.
+preferred-citation:
+  type: article
+  title: >-
+    Early-session facial dynamics predict executive-function response to digital
+    cognitive interventions in older adults: development and external validation
+  authors:
+    - family-names: "[TO CONFIRM]"
+      given-names: "[TO CONFIRM]"
+      affiliation: "Stanford University"
+  journal: "npj Digital Medicine"
+  year: 2026
+  # volume:
+  # issue:
+  # start:
+  # doi:
+
+references:
+  - type: software
+    title: "py-feat: Python Facial Expression Analysis Toolbox"
+    version: "2.0.2"
+    notes: >-
+      Used for action-unit intensity estimation. The v1 (XGBoost) action-unit
+      detector was retained; the v2 (ConvNeXt) detector was evaluated and found
+      to underperform it on this task.

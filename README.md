@@ -13,8 +13,8 @@ Developed on the **BREATHE** cohort (n = 87) and externally validated on the **P
 ## Citation
 
 > Early-session facial dynamics predict executive-function response to digital cognitive
-> interventions in older adults: development and external validation. *npj Digital Medicine*
-> (2026). `[DOI to be added on acceptance]`
+> interventions in older adults: development and external validation. *bioxiv*
+> (2026). `10.1101/2025.07.29.667519v3`
 
 Please cite both the paper and this software. Machine-readable metadata is in
 [`CITATION.cff`](CITATION.cff). Author list, ORCIDs and the DOI are marked

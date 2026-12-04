@@ -37,7 +37,7 @@ import pandas as pd
 from sklearn.metrics import roc_auc_score
 from facial_signature import core as tc
 
-ROOT = Path(__file__).parent
+from facial_signature.paths import ROOT  # resolves label/, data/, analysis_outputs/
 OUT = ROOT / "analysis_outputs/E3_robust_directional"; OUT.mkdir(parents=True, exist_ok=True)
 SEED = 42
 N_BOOT = 2000

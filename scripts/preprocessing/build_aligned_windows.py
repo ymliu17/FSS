@@ -33,7 +33,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-ROOT      = Path(__file__).parent
+from facial_signature.paths import ROOT  # resolves label/, data/, analysis_outputs/
 ECG_CSV   = ROOT / "data/processed/BREATHE/ecg_hrv_windows_120s.csv"
 LABEL_CSV = ROOT / "label/session_labels.csv"
 

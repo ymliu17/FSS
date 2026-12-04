@@ -1,6 +1,6 @@
 # Schema for a RESTRICTED input. Structure only -- no study values appear here.
 name: psopt_labels
-summary: PSOPT executive-function responder labels (four-task TabCAT composite).
+summary: PSOPT executive-function responder labels (four-task EF composite; EXAMINER tasks administered on tablet via TabCAT).
 notes: usable_strict must be True for a participant to enter the external validation.
 format: CSV, UTF-8, comma-separated, one header row
 distributed_with_repository: false

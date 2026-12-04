@@ -5,7 +5,8 @@ BREATHE,EF change computable,-,90,2,88,Responder label present but EF change not
 BREATHE,Primary nested LOSO model,full course,88,1,87,Incomplete AU10 feature,3 features + ef_change/responder
 BREATHE,Fixed-signature LOSO,full course,88,1,87,Incomplete AU10 feature,3 features + ef_responder
 BREATHE,FSS-EF association,full course,88,1,87,Incomplete AU10 feature,3 features + ef_change
-BREATHE,Behavioral incremental model,full course,87,3,84,Missing fatigue/accuracy/IIV-RT,"3 features + ef_change + fatigue,accuracy,IIV-RT"
+BREATHE,Behavioral incremental model (primary analysis),full course,87,4,83,Missing fatigue/accuracy/IIV-RT,"3 features + ef_change + fatigue,accuracy,IIV-RT"
+BREATHE,Behavioral incremental model (interval reconstruction),full course,88,4,84,Missing fatigue/accuracy/IIV-RT,as above (interval-rebuilt)
 BREATHE,Behavioral incremental model,first 50%,82,4,78,Missing behavioral covariates or non-computable interval features,as above (interval-rebuilt)
 BREATHE,Behavioral incremental model,first 25%,71,3,68,Missing behavioral covariates or non-computable interval features,as above (interval-rebuilt)
 BREATHE,Baseline-characteristics model,full course,87,2,85,Missing age/sex/education/ADSCT,"3 features + ef_change + age,sex,education,ADSCT"
@@ -21,8 +22,8 @@ BREATHE,Single-task only: RSVP,full course,88,0,88,-,task-restricted rebuilt fea
 BREATHE,Single-task only: Search,full course,88,1,87,Features not computable from this task alone,task-restricted rebuilt features + EF
 BREATHE,Single-task only: Sweeps,full course,88,9,79,Features not computable from this task alone,task-restricted rebuilt features + EF
 BREATHE,Single-task only: UFOV,full course,88,14,74,Features not computable from this task alone,task-restricted rebuilt features + EF
-BREATHE,"Arm model, all participants",full course,88,0,88,-,"ef_pre, ef_post, FSS, randomisation"
-BREATHE,"Arm model, MCI only",full course,88,28,60,Cognitively unimpaired participants excluded,"as above, MCI subset"
+BREATHE,"Arm model, all participants",full course,87,0,87,-,"ef_pre, ef_post, FSS, randomisation"
+BREATHE,"Arm model, MCI only",full course,87,28,59,Cognitively unimpaired participants excluded,"as above, MCI subset"
 BREATHE,CCT+RFB cognitive-status model,full course,51,0,51,-,"as above, arm 1 only (28 CU, 23 MCI)"
 PSOPT,Source records,-,54,10,44,No session video available,facial signature
 PSOPT,Usable recording + EF change,-,44,4,40,Recording quality criteria unmet or missing post EF,usable_strict + ef_change
@@ -30,5 +31,5 @@ PSOPT,Frozen external validation,full course,40,1,39,Incomplete AU10/AU17 featur
 PSOPT,Recalibrated external validation,full course,40,1,39,Incomplete AU10/AU17 feature,3 features + ef_responder/ef_change
 PSOPT,Interval validation,first 25%,40,1,39,Incomplete features,3 interval-rebuilt features + EF
 PSOPT,Interval validation,first 50%,40,1,39,Incomplete features,3 interval-rebuilt features + EF
-PSOPT,Adjusted incremental model,full course,39,3,36,Missing age/sex/education/baseline EF,"3 features + ef_change + age,sex,education,ef_pre"
-PSOPT,Arm model,full course,40,0,40,-,"ef_change, FSS, randomisation group (21 vs 19)"
+PSOPT,Adjusted incremental model,full course,39,4,35,Missing age/sex/education/baseline EF (education coded unknown for 1),"3 features + ef_change + age,sex,education,ef_pre"
+PSOPT,Arm model,full course,39,0,39,-,"ef_pre, ef_post, FSS, randomisation group (20 vs 19)"

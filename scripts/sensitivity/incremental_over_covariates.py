@@ -32,7 +32,7 @@ import matplotlib.pyplot as plt
 from facial_signature import core as tc
 from facial_signature.feature_construction import normalize_subject_id
 
-ROOT = Path(__file__).parent
+from facial_signature.paths import ROOT  # resolves label/, data/, analysis_outputs/
 OUT = ROOT / "analysis_outputs/D1b_covariate_incremental"; OUT.mkdir(parents=True, exist_ok=True)
 FEATS = tc.PRIMARY_TOP3
 # map by feature NAME (not position) so labels stay correct if the primary set changes

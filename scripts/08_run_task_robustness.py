@@ -7,6 +7,7 @@ Output: analysis_outputs/supplement/task_robustness_CIs.csv
 
 # --- release runtime preamble (added during publication packaging) -------------
 from facial_signature.runtime import start_run
+from facial_signature.paths import ROOT  # resolves label/, data/, analysis_outputs/
 _RUN = start_run(__file__)
 # ------------------------------------------------------------------------------
 
@@ -17,7 +18,7 @@ from sklearn.metrics import roc_auc_score
 from facial_signature import core as tc
 from facial_signature.feature_construction import normalize_subject_id as norm
 
-OUT = Path("analysis_outputs/supplement")
+OUT = ROOT / "analysis_outputs/supplement"
 F = tc.PRIMARY_TOP3
 WF = ["AU17_mean", "AU10_mean", "AU05_mean"]
 TASKS = ["MOT", "RSVP", "Search", "Sweeps", "UFOV"]

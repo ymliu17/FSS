@@ -31,7 +31,7 @@ import pandas as pd
 # ---------------------------------------------------------------------------
 # Paths
 # ---------------------------------------------------------------------------
-ROOT       = Path(__file__).parent
+from facial_signature.paths import ROOT  # resolves label/, data/, analysis_outputs/
 INPUT_CSV  = ROOT / "label" / "BREATHE_merged.csv"
 OUTPUT_CSV = ROOT / "label" / "session_labels.csv"
 

@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this software or the Facial Signature Score, please cite both the software and the paper."
 title: "facial-signature: an equal-weight facial action-unit signature predicting executive-function response to digital cognitive training"
-version: 1.0.0
+version: 1.1.0
 type: software
 license: MIT
 abstract: >-

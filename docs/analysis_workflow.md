@@ -124,8 +124,11 @@ characteristics (with and without baseline EF).
 
 Reports both ΔR² (in-sample, continuous outcome) and ΔAUROC (cross-validated, binary outcome).
 **These are distinct estimands and are not expected to agree** — an in-sample variance increment can
-be significant while a cross-validated discrimination increment has a CI spanning zero. That is
-exactly what happens for the fully-adjusted model: ΔAUROC = 0.06, 95% CI −0.01 to 0.14.
+be significant while a cross-validated discrimination increment has a CI spanning zero. Stage 07 reports the fixed-signature estimates and,
+since 1.1.0, the **fully nested** estimates, in which the whole selection cascade is re-run inside every
+LOSO training fold (`d1c_nested_incremental.csv`). Under full nesting the increment over behavioural
+measures holds (ΔAUROC 0.31, 95% CI 0.15–0.45) but the increments over baseline characteristics do not
+(0.04, −0.05 to 0.14; with baseline EF 0.00, −0.07 to 0.07).
 
 ### 08 — `08_run_task_robustness.py`
 
@@ -134,8 +137,10 @@ whether the signal depends on any single cognitive challenge.
 
 ### 09 — `09_run_heterogeneity.py`, `09b_run_external_heterogeneity.py`
 
-Intervention-arm and cognitive-status (healthy control vs mild cognitive impairment) interactions
-(Table S7B, Figure S3). Tests whether the FSS is prognostic generally or specific to one arm.
+Intervention-arm and cognitive-status (cognitively unimpaired vs mild cognitive impairment)
+interactions (Table S7B, Figure S3), on the primary analysis samples. Both cohorts use the same
+baseline-adjusted model (post-EF ~ baseline EF + FSS + group + FSS × group, HC3); the unadjusted
+change-score form is written alongside as a sensitivity analysis.
 
 ### 10–13 — figures, tables, document
 

@@ -115,33 +115,30 @@ inverts, which would indicate leakage.
 
 ## 3. Known limitations of this release
 
-### 3.1 Outputs not regenerated under the final signature
+### 3.1 Sensitivity outputs regenerated in 1.1.0
 
-The final signature was adopted on 2026-07-27 at 22:14 UTC. Every output feeding a **reported**
-number was regenerated between 22:20 and 22:58 that evening. The following were not, and are
-retained as-is at the authors' direction:
+In 1.0.0 four sensitivity / quality-control outputs predated the final signature and their scripts
+could not run inside the repository. In 1.1.0 every stage from 02 to 14 and every script in
+`scripts/sensitivity/` runs end to end, so all of these outputs are regenerated under the final
+signature. None is the source of a primary result.
 
-| Output | Last generated | Reported? |
-|---|---|---|
-| `sensitivity/calibration_operating_points.py` outputs | 2026-07-15 | No — the reported link comes from stage 03 |
-| `sensitivity/selection_stability.py` outputs | 2026-07-14 | No |
-| `02_run_quality_control.py` outputs | 2026-07-10 | Indirectly: Figure S1 |
-| `sensitivity/incremental_over_covariates.py` outputs | 2026-07-08 | No — Table S6 comes from stage 07 |
-
-Consequences a reader should know:
-
-- **The calibration/operating-point file holds pre-final-signature values and must not be cited.**
-  The locked link reported in Table S5A comes from stage 03 and is correct; re-run
-  `sensitivity/calibration_operating_points.py` before citing any operating characteristic.
-- Re-running stages 02 and the four sensitivity scripts under the final signature will change their
-  outputs. It will not change any number reported in the paper.
+One regenerated result should be read alongside the nested selection frequencies: under **bootstrap**
+resampling (500 resamples, `sensitivity/selection_stability.py`) no action unit is selected in more
+than about 40% of resamples (AU10 39%, AU17 32%, AU05 28%; AU20 30%), whereas nested leave-one-out
+reselects the same three in 95% of folds. Leave-one-out training sets overlap by 86 of 87
+participants, so high fold-to-fold agreement is expected and is not evidence of a stable signature.
+The *identity* of the selected features is therefore not stable under resampling; the predictive
+performance is (nested AUROC 0.77; the full-pipeline permutation null re-runs selection and so prices
+this instability in).
 
 ### 3.2 Two values are hard-coded rather than computed
 
 - **Table S4C's nested-LOSO selection frequencies** (AU17 100%, AU10 99%, AU05 97%) are literals in
-  `12_make_supplementary_tables.py`. They should be read from `sensitivity/selection_stability.py`.
-- **Figure S1's participant-flow cascade** is a literal list in `11_make_supplementary_figures.py`.
-  It should be read from `02_run_quality_control.py`.
+  `12_make_supplementary_tables.py`. They were recomputed from the 87 nested folds in 1.1.0 and are
+  correct. Note they are *nested-LOSO* frequencies, not the bootstrap frequencies produced by
+  `sensitivity/selection_stability.py` (see 3.1).
+- **Figure S1's participant-flow cascade** and **Table S2** are literal lists in
+  `11_make_supplementary_figures.py`; the Table S2 rows affected by the 1.1.0 corrections were updated.
 
 Both are accurate as reported; neither is currently derived from a generated file, so neither would
 update automatically if the analysis changed. Retained at the authors' direction and recorded here.

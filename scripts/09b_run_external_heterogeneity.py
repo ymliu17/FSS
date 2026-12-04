@@ -26,6 +26,7 @@ Outputs: analysis_outputs/E5_external_arm/
 
 # --- release runtime preamble (added during publication packaging) -------------
 from facial_signature.runtime import start_run
+from facial_signature.paths import ROOT  # resolves label/, data/, analysis_outputs/
 _RUN = start_run(__file__)
 # ------------------------------------------------------------------------------
 
@@ -35,7 +36,7 @@ import statsmodels.formula.api as smf
 from scipy import stats
 from pathlib import Path
 
-from facial_signature.core import (ROOT, SEED, load_breathe, load_psopt,
+from facial_signature.core import (SEED, PSOPT_LABELS, load_breathe, load_psopt,
                          facial_signature_score, PRIMARY_TOP3, PRIMARY_DIRECTIONS)
 
 OUT = ROOT / "analysis_outputs/E5_external_arm"
@@ -58,39 +59,54 @@ def build_group_map():
 def main():
     gmap = build_group_map()
 
-    # frozen BREATHE signature scaling (deployment): mu/sd from BREATHE
-    b = load_breathe()
+    # Frozen BREATHE signature scaling: mu/sd from the BREATHE PRIMARY development sample (N=87),
+    # exactly as in the primary external validation.
+    b = load_breathe().dropna(subset=list(PRIMARY_TOP3) + ["ef_change", "ef_responder"])
     Xb = b[PRIMARY_TOP3].apply(pd.to_numeric, errors="coerce")
     mu, sd = Xb.mean(axis=0), Xb.std(axis=0).replace(0, 1)
 
     p = load_psopt()
     p = p.merge(gmap, on="subject_id", how="left")
+    lab = pd.read_csv(PSOPT_LABELS)[["subject_id", "ef_pre", "ef_post"]]
+    lab["subject_id"] = lab["subject_id"].astype(str)
+    p = p.drop(columns=[c for c in ("ef_pre", "ef_post") if c in p.columns]).merge(lab, on="subject_id", how="left")
+    # PSOPT primary analysis sample: complete signature + EF outcome (N=39)
+    p = p.dropna(subset=list(PRIMARY_TOP3) + ["ef_change", "ef_responder"]).reset_index(drop=True)
     p["FSS"] = facial_signature_score(p, feats=PRIMARY_TOP3, mu=mu, sd=sd,
                                       directions=PRIMARY_DIRECTIONS)
-    p["ef_change"] = pd.to_numeric(p["ef_change"], errors="coerce")
-    d = p.dropna(subset=["FSS", "ef_change", "group_name"]).reset_index(drop=True)
-
+    for c in ("ef_change", "ef_pre", "ef_post"):
+        p[c] = pd.to_numeric(p[c], errors="coerce")
+    d = p.dropna(subset=["FSS", "ef_change", "ef_pre", "ef_post", "group_name"]).reset_index(drop=True)
     n_by = d["group_name"].value_counts().to_dict()
-    print(f"[E5] usable_strict PSOPT with group + ef_change: N={len(d)}  {n_by}")
+    print(f"[E5] PSOPT primary sample with group: N={len(d)}  {n_by}")
 
-    # ---- interaction model: ef_change ~ FSS * group (HC3 robust SE)
-    d["grp"] = pd.Categorical(d["group_name"], categories=["MLA", "PSOPT"])
-    m = smf.ols("ef_change ~ FSS * C(grp)", data=d).fit(cov_type="HC3")
-    inter = [t for t in m.params.index if "FSS:" in t][0]
-    rows = []
-    for term in m.params.index:
-        rows.append({"term": term, "beta": m.params[term], "se": m.bse[term],
-                     "p": m.pvalues[term],
-                     "ci_lo": m.conf_int().loc[term, 0],
-                     "ci_hi": m.conf_int().loc[term, 1]})
-    pd.DataFrame(rows).to_csv(OUT / "e5_arm_interaction.csv", index=False)
-    print(f"[E5] interaction term '{inter}': beta={m.params[inter]:+.3f} "
-          f"p={m.pvalues[inter]:.3f}  (HC3)")
+    # standardised betas, as in BREATHE (stage 09)
+    z = d.copy()
+    for c in ("FSS", "ef_change", "ef_pre", "ef_post"):
+        z[c] = (z[c] - z[c].mean()) / z[c].std()
+    z["grp"] = pd.Categorical(z["group_name"], categories=["MLA", "PSOPT"])
 
-    # main effect of FSS pooled (prognostic, controlling group)
-    mp = smf.ols("ef_change ~ FSS + C(grp)", data=d).fit(cov_type="HC3")
-    print(f"[E5] pooled FSS main effect (adj group): beta={mp.params['FSS']:+.3f} "
-          f"p={mp.pvalues['FSS']:.3f}")
+    def fit_and_write(formula_full, formula_base, fname, label):
+        m = smf.ols(formula_full, data=z).fit(cov_type="HC3")
+        mb = smf.ols(formula_base, data=z).fit(cov_type="HC3")
+        inter = [t for t in m.params.index if "FSS:" in t][0]
+        rows = [{"term": term, "beta": m.params[term], "se": m.bse[term], "p": m.pvalues[term],
+                 "ci_lo": m.conf_int().loc[term, 0], "ci_hi": m.conf_int().loc[term, 1]} for term in m.params.index]
+        rows.append({"term": "FSS_main_effect", "beta": mb.params["FSS"], "se": mb.bse["FSS"], "p": mb.pvalues["FSS"],
+                     "ci_lo": mb.conf_int().loc["FSS", 0], "ci_hi": mb.conf_int().loc["FSS", 1]})
+        rows.append({"term": "interaction_partial_R2", "beta": m.rsquared - mb.rsquared})
+        rows.append({"term": "n", "beta": len(z)})
+        pd.DataFrame(rows).to_csv(OUT / fname, index=False)
+        print(f"[E5 {label}] FSS main effect beta={mb.params['FSS']:+.3f} p={mb.pvalues['FSS']:.3f} | "
+              f"interaction p={m.pvalues[inter]:.3f} (HC3)")
+        return m, mb, inter
+
+    # PRIMARY: same baseline-adjusted model as BREATHE
+    m, mp, inter = fit_and_write("ef_post ~ ef_pre + FSS * C(grp)", "ef_post ~ ef_pre + FSS + C(grp)",
+                                 "e5_arm_interaction.csv", "baseline-adjusted (primary)")
+    # SENSITIVITY: unadjusted change-score model (the originally published form)
+    fit_and_write("ef_change ~ FSS * C(grp)", "ef_change ~ FSS + C(grp)",
+                  "e5_arm_interaction_unadjusted.csv", "unadjusted change score (sensitivity)")
 
     # ---- per-arm stratified association
     srows = []

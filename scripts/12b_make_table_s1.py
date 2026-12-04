@@ -3,12 +3,13 @@ and measurement definitions (Part B, from verified project code/variables)."""
 
 # --- release runtime preamble (added during publication packaging) -------------
 from facial_signature.runtime import start_run
+from facial_signature.paths import ROOT  # resolves label/, data/, analysis_outputs/
 _RUN = start_run(__file__)
 # ------------------------------------------------------------------------------
 
 import pandas as pd
 from pathlib import Path
-OUT = Path("analysis_outputs/supplement"); OUT.mkdir(parents=True, exist_ok=True)
+OUT = ROOT / "analysis_outputs/supplement"; OUT.mkdir(parents=True, exist_ok=True)
 
 A = [
  dict(cohort="BREATHE", task="Multiple object tracking (MOT)",
@@ -64,11 +65,11 @@ B = [
   definition="Executive-function composite computed at pre- and post-intervention as the mean of z-standardised scores from four executive tasks",
   formula="BREATHE (NIH EXAMINER): mean z of dot counting (dc), flanker (fl), working memory (wm) and set shifting (ss) "
           "[label/breathe_examiner_both_sites.csv: dc_score, fl_score, wm_score, ss_score -> dc_z..ss_z -> cog_composite_4task]. "
-          "PSOPT (TabCAT): mean z of DotCounting_TotalScore, Flanker_TotalScore, RunningDots_TrialScore and SetShifting_TotalScore, "
+          "PSOPT (EXAMINER tasks administered on tablet via TabCAT): mean z of DotCounting_TotalScore, Flanker_TotalScore, RunningDots_TrialScore and SetShifting_TotalScore, "
           "each standardised over all available participant-visits before averaging within participant-visit "
           "[label/calculate_ef_composite_4task.R]",
-  aggregation="Task -> participant x timepoint", cohorts="Both (cohort-specific batteries)",
-  use="Primary outcome source; cohort-specific and therefore not on a common absolute scale"),
+  aggregation="Task -> participant x timepoint", cohorts="Both (same four tasks; standardised within cohort)",
+  use="Primary outcome source; standardised within cohort and therefore not on a common absolute scale across cohorts"),
  dict(measure="EF change", definition="Post-intervention minus pre-intervention EF composite",
   formula="ef_change = ef_post - ef_pre", aggregation="Participant", cohorts="Both",
   use="Development outcome for feature screening; continuous secondary outcome"),

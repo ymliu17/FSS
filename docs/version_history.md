@@ -1,5 +1,47 @@
 # Version history
 
+## 1.1.0 — 2026-12-04 — every stage runs end to end; corrections for the npj revision
+
+### The whole pipeline now runs from a clean checkout
+In 1.0.0 only stages 03–06 and 14 had been executed inside this repository; the remaining stages were
+carried over from the original flat project and **29 of them could not run here**: they used
+`ROOT = Path(__file__).parent` (which, after the move into `scripts/`, pointed at the wrong directory)
+or imported sibling scripts by their original module names. `facial_signature.paths` now restores
+both idioms without touching analysis logic, and **all 32 stages were executed in order into an empty
+output directory**. Stage 01 (raw video) and the remaining preprocessing scripts were not executed.
+
+### Corrections to claims made in 1.0.0
+The 1.0.0 notes below state that three fixes had been made. **They had not been**; they are made in
+this release:
+- Stage 12 still wrote the superseded fitted-logistic-regression Tables S5A/S5B and, running after
+  stage 10, overwrote the FSS versions. Running the pipeline in README order therefore produced the
+  superseded tables. Removed; stage 10 is now the only writer.
+- Stage 11 still drew the superseded Figure S2 and overwrote stage 10's FSS version. Removed.
+- The dead read of `a1_c1_nested_vs_fixed.csv` in stage 13 was still present. Removed.
+`tests/test_expected_outputs.py::test_each_output_file_has_exactly_one_writer` now fails if any output
+file has more than one writer (it reports exactly these two collisions on the 1.0.0 code).
+
+### Analysis corrections (do not change the primary results)
+- **PSOPT education coded 999 (unknown)** was entered into the external incremental model as 999
+  years. Treated as missing: N 36 → 35, ΔR² 0.027 → 0.020, P .31 → .39.
+- **Heterogeneity analyses (Table S7B, Figure S3)** now use the primary analysis samples (BREATHE
+  N=87, MCI-only N=59; PSOPT N=39; previously 88 / 60 / 40, which included one participant per cohort
+  without a complete signature) and **the same baseline-adjusted model in both cohorts** (previously
+  PSOPT used an unadjusted change-score model although the Methods describe them as analogous). The
+  unadjusted form is retained as a sensitivity analysis.
+- Stage 07 adds the **fully nested incremental analysis** (selection re-run in every LOSO fold), and
+  Figure 3A now shows it beside the fixed-signature estimate. Figure 3B is labelled as interval
+  reconstruction.
+- Stage 09 vendors a helper from an archived script; it fits the superseded logistic model and is used
+  only for an unreported recording-quality check (flagged in the code).
+- Hard-coded sample sizes in Tables S2 and S6 corrected or replaced by values read from stage outputs.
+- EF battery description corrected: both cohorts used the same NIH EXAMINER tasks (PSOPT administered
+  them on tablet via TabCAT). 1.0.0 wrongly described a "cross-instrument" validation.
+
+### Unchanged
+Every primary result reproduces exactly: `fss_primary_results.csv`, `fss_permutation.csv`, the locked
+link, and Tables S4A, S5A–S5C and S7A are byte-identical to 1.0.0.
+
 ## 1.0.0 — 2026-07-28 — initial public release
 
 Packaged for publication from the internal analysis project. The equal-weight Facial Signature Score

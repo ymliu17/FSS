@@ -63,9 +63,14 @@ midcorrelation; reselection is the proportion of nested-LOSO folds in which that
 | `ef_responder` | binary: `ef_change` above the responder threshold. Primary binary outcome. |
 | `mem_change` | change in the episodic-memory composite. Exploratory only; not reported. |
 
-The EF composite aggregates **four** tasks in each cohort. **The two cohorts use different
-instruments**: BREATHE uses EXAMINER, PSOPT uses TabCAT. This is a genuine cross-instrument external
-validation, which makes the transfer a stronger test than a same-instrument replication would be.
+The EF composite aggregates **four** executive tasks in each cohort, drawn from the NIH EXAMINER
+battery. PSOPT administered the tasks on tablet through the TabCAT platform, which is why its
+exported files and variable names carry TabCAT labels; this is a difference in administration
+format, not a different battery. The **same tests were used in both cohorts** for both executive function
+(dot counting, flanker, set shifting and the Running Dots working-memory task, recorded as `wm` in
+BREATHE) and episodic memory. Alternate
+test versions were used at pre- and post-intervention. Composites are z-standardised within cohort,
+so absolute composite values are not compared across cohorts.
 
 ## Key covariates
 

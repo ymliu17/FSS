@@ -1,5 +1,8 @@
-cohort_subgroup,comparison,n,prognostic_FSS_beta,ci95,main_effect_p,interaction_term,interaction_p,partial_R2,robust_se
-"BREATHE, all participants",3 randomised arms,88,0.3,0.11-0.50,0.002,FSS x arm (omnibus),0.38,0.023,HC3
-"BREATHE, MCI only",3 randomised arms,60,0.34,0.08-0.60,[see note],FSS x arm (omnibus),0.397,0.031,HC3
-"BREATHE, CCT+RFB arm (mixed status)",cognitively unimpaired vs MCI,51,0.28,0.01-0.55,[see note],FSS x cognitive status,0.619,0.003,HC3
-PSOPT,CCT+interface vs mental-leisure control,40,0.33,-0.04-0.71,0.083,FSS x arm,0.46,,HC3
+Model,Cohort / sample,N,Prognostic FSS beta (95% CI),P (FSS),Interaction,P (interaction),Interaction partial R2
+Primary: post-intervention EF ~ baseline EF + FSS + group + FSS x group,"BREATHE, all participants (3 arms)",87,0.30 (0.11 to 0.49),.002,FSS x randomized arm,.36,0.024
+Primary: post-intervention EF ~ baseline EF + FSS + group + FSS x group,"BREATHE, MCI only (3 arms)",59,0.34 (0.08 to 0.60),.01,FSS x randomized arm,.37,0.033
+Primary: post-intervention EF ~ baseline EF + FSS + group + FSS x group,"BREATHE, CCT+RFB arm: CU vs MCI",51,0.28 (0.01 to 0.55),.04,FSS x cognitive status,.62,0.003
+Primary: post-intervention EF ~ baseline EF + FSS + group + FSS x group,"PSOPT, all MCI (CCT+HMI vs MLA)",39,0.22 (-0.12 to 0.55),.21,FSS x randomized arm,.64,0.007
+Sensitivity: EF change ~ FSS + group + FSS x group (no baseline adjustment),"BREATHE, all participants (3 arms)",87,0.32 (0.15 to 0.48),<.001,FSS x randomized arm,.50,0.017
+Sensitivity: EF change ~ FSS + group + FSS x group (no baseline adjustment),"BREATHE, MCI only (3 arms)",59,0.35 (0.12 to 0.58),.003,FSS x randomized arm,.48,0.021
+Sensitivity: EF change ~ FSS + group + FSS x group (no baseline adjustment),"PSOPT, all MCI (CCT+HMI vs MLA)",39,0.35 (-0.03 to 0.74),.07,FSS x randomized arm,.50,0.018

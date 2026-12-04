@@ -16,7 +16,8 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import roc_auc_score
 from facial_signature import core as tc
-import D1c_incremental_two_base as D1c
+from facial_signature.paths import legacy
+D1c = legacy("D1c_incremental_two_base")
 from facial_signature.feature_construction import normalize_subject_id as norm
 
 b = tc.load_breathe(); p = tc.load_psopt()

@@ -17,11 +17,17 @@ import numpy as np, pandas as pd
 from pathlib import Path
 from scipy import stats
 from facial_signature import core as tc
-import E4_external_incremental as E4
-from E1_external_psopt import sig_from, cut, merge_breathe, merge_psopt
+from facial_signature.paths import legacy
+E4 = legacy("E4_external_incremental")
+from facial_signature.paths import legacy
+_legacy_E1_external_psopt = legacy("E1_external_psopt")
+sig_from = _legacy_E1_external_psopt.sig_from
+cut = _legacy_E1_external_psopt.cut
+merge_breathe = _legacy_E1_external_psopt.merge_breathe
+merge_psopt = _legacy_E1_external_psopt.merge_psopt
 from facial_signature.core import facial_signature_score, PRIMARY_TOP3 as F, PRIMARY_DIRECTIONS as D
 
-ROOT = Path(__file__).parent
+from facial_signature.paths import ROOT  # resolves label/, data/, analysis_outputs/
 OUT = ROOT / "analysis_outputs/E4_external_incremental"; OUT.mkdir(parents=True, exist_ok=True)
 CTRL = ["age", "sex", "edu", "ef_pre"]
 

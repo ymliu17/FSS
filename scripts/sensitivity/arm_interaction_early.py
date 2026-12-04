@@ -22,12 +22,19 @@ from pathlib import Path
 from scipy import stats
 import statsmodels.formula.api as smf
 from facial_signature import core as tc
-import E5_external_arm_interaction as E5
-from E1_external_psopt import sig_from, cut, merge_breathe
-from E4_early_incremental import window_frozen_fss
+from facial_signature.paths import legacy
+E5 = legacy("E5_external_arm_interaction")
+from facial_signature.paths import legacy
+_legacy_E1_external_psopt = legacy("E1_external_psopt")
+sig_from = _legacy_E1_external_psopt.sig_from
+cut = _legacy_E1_external_psopt.cut
+merge_breathe = _legacy_E1_external_psopt.merge_breathe
+from facial_signature.paths import legacy
+_legacy_E4_early_incremental = legacy("E4_early_incremental")
+window_frozen_fss = _legacy_E4_early_incremental.window_frozen_fss
 from facial_signature.feature_construction import normalize_subject_id
 
-ROOT = Path(__file__).parent
+from facial_signature.paths import ROOT  # resolves label/, data/, analysis_outputs/
 OUT = ROOT / "analysis_outputs/E5_external_arm"; OUT.mkdir(parents=True, exist_ok=True)
 F = tc.PRIMARY_TOP3
 WINDOWS = [("pct25%", "pct", 0.25), ("pct50%", "pct", 0.50), ("full", None, None)]

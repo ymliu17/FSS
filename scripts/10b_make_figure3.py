@@ -10,6 +10,7 @@ Output: analysis_outputs/figures/figure3.png/.pdf
 
 # --- release runtime preamble (added during publication packaging) -------------
 from facial_signature.runtime import start_run
+from facial_signature.paths import ROOT  # resolves label/, data/, analysis_outputs/
 _RUN = start_run(__file__)
 # ------------------------------------------------------------------------------
 
@@ -19,8 +20,8 @@ import matplotlib.pyplot as plt
 import matplotlib.gridspec as gridspec
 from facial_signature import plotting as _figstyle  # shared font + theme
 
-OUT = Path("analysis_outputs/figures"); OUT.mkdir(parents=True, exist_ok=True)
-AOUT = Path("analysis_outputs")
+OUT = ROOT / "analysis_outputs/figures"; OUT.mkdir(parents=True, exist_ok=True)
+AOUT = ROOT / "analysis_outputs"
 BREATHE, TINT, GRAY, INK = "#007C92", "#6FB3BF", "#bdbdbd", "#333333"
 
 def style(ax):
@@ -42,22 +43,30 @@ fig = plt.figure(figsize=(21, 6.2))
 gs = gridspec.GridSpec(1, 3, figure=fig, width_ratios=[1.45, 1, 1], wspace=0.42)
 
 # ---------------------------------------------------------------- A: forest (ΔAUROC)
+# Primary analysis, full course. Filled = fully nested (selection re-run in every LOSO fold);
+# hollow = fixed signature. Annotation: nested ΔAUROC, and the in-sample ΔR² (partial F).
 axA = fig.add_subplot(gs[0])
-ef = e[e["window"] == "full"].set_index("base_model")
-rows = [("Behavioral + FSS\nvs. Behavioral", ef.loc[f"{BEH} @ full"]),
-        ("Baseline + FSS\nvs. Baseline", ef.loc[f"{BAS} @ full"]),
-        ("Baseline + EF + FSS\nvs. Baseline + EF", ef.loc[f"{BEF} @ full"])]
+fx = pd.read_csv(AOUT / "D1c_incremental_two_base/d1c_two_base.csv").set_index("base_model")
+nx = pd.read_csv(AOUT / "D1c_incremental_two_base/d1c_nested_incremental.csv").set_index("base_model")
+rows = [("Behavioral + FSS\nvs. Behavioral", BEH), ("Baseline + FSS\nvs. Baseline", BAS),
+        ("Baseline + EF + FSS\nvs. Baseline + EF", BEF)]
 y = np.arange(len(rows))[::-1]
-for yi, (lab, r) in zip(y, rows):
-    d_, lo_, hi_ = r["dAUROC"], r["dAUROC_lo"], r["dAUROC_hi"]
-    axA.errorbar(d_, yi, xerr=[[d_ - lo_], [hi_ - d_]], fmt="o", color=BREATHE, ms=11,
-                 capsize=5, lw=2.4, zorder=3)
-    axA.annotate(f"ΔAUROC = {d_:.2f} ({lo_:.2f} to {hi_:.2f})\nΔR² = {r['incr_R2']:.3f}, {ptxt(r['partial_F_p'])}",
-                 (hi_, yi), textcoords="offset points", xytext=(14, 0), va="center", fontsize=12.5, color=INK)
+for yi, (lab, key) in zip(y, rows):
+    f_, n_ = fx.loc[key], nx.loc[key]
+    axA.errorbar(f_["dAUROC"], yi + 0.17, xerr=[[f_["dAUROC"] - f_["dAUROC_lo"]], [f_["dAUROC_hi"] - f_["dAUROC"]]],
+                 fmt="o", mfc="white", mec=GRAY, color=GRAY, ms=9, capsize=4, lw=1.8, zorder=2)
+    d_, lo_, hi_ = n_["dAUROC_nested"], n_["dAUROC_nested_lo"], n_["dAUROC_nested_hi"]
+    axA.errorbar(d_, yi - 0.17, xerr=[[d_ - lo_], [hi_ - d_]], fmt="o", color=BREATHE, ms=11, capsize=5, lw=2.4, zorder=3)
+    axA.annotate(f"ΔAUROC = {d_:.2f} ({lo_:.2f} to {hi_:.2f})\nΔR² = {f_['incr_R2']:.3f}, {ptxt(f_['partial_F_p'])}",
+                 (max(hi_, f_["dAUROC_hi"]), yi), textcoords="offset points", xytext=(14, 0), va="center", fontsize=12.5, color=INK)
 axA.axvline(0, color=GRAY, lw=1.4, ls="--", zorder=1)
 axA.set_yticks(y); axA.set_yticklabels([r[0] for r in rows], fontsize=13.5)
 axA.set_ylim(-0.7, 2.7); axA.set_xlim(-0.12, 0.78)
 axA.set_xlabel("ΔAUROC after adding FSS (95% CI)")
+from matplotlib.lines import Line2D
+axA.legend(handles=[Line2D([], [], marker="o", color=BREATHE, ls="", ms=10, label="Fully nested"),
+                    Line2D([], [], marker="o", mfc="white", mec=GRAY, color=GRAY, ls="", ms=9, label="Fixed signature")],
+           loc="lower right", fontsize=11.5, frameon=False)
 style(axA); letter(axA, "A", dx=-0.34)
 
 # ---------------------------------------------------------------- B: early ΔR² trajectory
@@ -73,6 +82,7 @@ for prefix, c, lab in [(BEH, BREATHE, "Conventional behavioral based model"),
         axB.annotate(f"{v:.3f}{star}", (xi, v), textcoords="offset points", xytext=(0, 11),
                      ha="center", fontsize=12, color=c)
 axB.set_xticks(x); axB.set_xticklabels(labs); axB.set_ylabel("Incremental ΔR² after adding FSS")
+axB.set_title("Interval reconstruction (fixed signature)", fontsize=13, color=INK, loc="left")
 axB.set_ylim(0, 0.235); axB.set_xlim(-0.4, 2.4)
 axB.legend(loc="upper left", fontsize=12, frameon=False)
 axB.text(0.98, 0.02, "*p<0.05  **p<0.01  ***p<0.001", transform=axB.transAxes, ha="right",
@@ -82,7 +92,7 @@ style(axB); letter(axB, "B", dx=-0.22)
 # ---------------------------------------------------------------- C: leave-one-task-out
 axC = fig.add_subplot(gs[2])
 # FSS-based task robustness (Table S7A); complete-set reference and LOTO from the same table
-_t7 = pd.read_csv(Path("analysis_outputs/supplement/TableS7A_task_robustness.csv"))
+_t7 = pd.read_csv(ROOT / "analysis_outputs/supplement/TableS7A_task_robustness.csv")
 _IV = {"first 25%": "pct25%", "first 50%": "pct50%", "full course": "full"}
 _lo = _t7[_t7.analysis_type == "Leave-one-task-out"].copy()
 _lo["window"] = _lo["interval"].map(_IV)

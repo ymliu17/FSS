@@ -6,6 +6,7 @@ Outputs -> analysis_outputs/supplement/*.csv
 
 # --- release runtime preamble (added during publication packaging) -------------
 from facial_signature.runtime import start_run
+from facial_signature.paths import ROOT  # resolves label/, data/, analysis_outputs/
 _RUN = start_run(__file__)
 # ------------------------------------------------------------------------------
 
@@ -19,8 +20,8 @@ from sklearn.metrics import roc_auc_score, brier_score_loss
 import statsmodels.api as sm
 from facial_signature import core as tc
 
-OUT = Path("analysis_outputs/supplement"); OUT.mkdir(parents=True, exist_ok=True)
-AOUT = Path("analysis_outputs")
+OUT = ROOT / "analysis_outputs/supplement"; OUT.mkdir(parents=True, exist_ok=True)
+AOUT = ROOT / "analysis_outputs"
 F, D = tc.PRIMARY_TOP3, tc.PRIMARY_DIRECTIONS
 SEED = 42
 b = tc.load_breathe(); p = tc.load_psopt()
@@ -109,94 +110,50 @@ for f in F:
 pd.DataFrame(S4C).to_csv(OUT / "TableS4C_final_signature.csv", index=False)
 print(f"[S4] screened={len(surv)} -> AU-level={len(best)} -> 3")
 
-# ============================= Table S5: model + validation =============================
-Xtr = d[F].apply(pd.to_numeric, errors="coerce"); Xtr = Xtr.fillna(Xtr.median()).to_numpy()
-ytr = d["ef_responder"].astype(int).to_numpy()
-mu_b, sd_b = Xtr.mean(0), Xtr.std(0); sd_b[sd_b == 0] = 1
-lr = LogisticRegression(C=1.0, class_weight="balanced", max_iter=2000).fit((Xtr - mu_b) / sd_b, ytr)
-ycz = (pd.to_numeric(d["ef_change"], errors="coerce") - pd.to_numeric(d["ef_change"], errors="coerce").mean()) / pd.to_numeric(d["ef_change"], errors="coerce").std()
-rg = Ridge(alpha=1.0).fit((Xtr - mu_b) / sd_b, ycz.to_numpy())
-S5A = [{"item":"Model type (primary)","value":"L2-penalised logistic regression on 3 standardised facial features"},
- {"item":"Penalty / regularisation","value":"L2, C = 1.0 (fixed a priori; no hyperparameter grid searched)"},
- {"item":"Solver","value":"lbfgs (scikit-learn default), max_iter = 2000"},
- {"item":"Class weighting","value":"balanced (inverse class frequency)"},
- {"item":"Secondary continuous model","value":"Ridge regression, alpha = 1.0, on z-scored EF change"},
- {"item":"Standardisation","value":"z-scoring of each feature; parameters estimated on training data only"},
- {"item":"Nominal operating threshold","value":"0.50 (predicted probability)"},
- {"item":"Intercept (development-locked)","value":f"{lr.intercept_[0]:.4f}"}]
-for f, c in zip(F, lr.coef_[0]):
-    S5A.append({"item":f"Coefficient: {f}","value":f"{c:+.4f}"})
-for f, m, s in zip(F, mu_b, sd_b):
-    S5A.append({"item":f"Development scaling (mean, SD): {f}","value":f"{m:.4f}, {s:.4f}"})
-S5A.append({"item":"Equal-weight FSS","value":"FSS = [-z(AU10 feature) - z(AU17 feature) + z(AU05 feature)] / 3"})
-pd.DataFrame(S5A).to_csv(OUT / "TableS5A_model_specification.csv", index=False)
-
-def bootci(yv, pr, n=2000, seed=SEED):
-    rng = np.random.default_rng(seed); o = []
-    for _ in range(n):
-        i = rng.integers(0, len(yv), len(yv))
-        if len(np.unique(yv[i])) > 1: o.append(roc_auc_score(yv[i], pr[i]))
-    return float(np.percentile(o, 2.5)), float(np.percentile(o, 97.5))
-def calib(yv, pr):
-    e = 1e-6; pr = np.clip(pr, e, 1 - e); lo = np.log(pr / (1 - pr))
-    m = sm.Logit(yv, sm.add_constant(lo)).fit(disp=0)
-    return float(m.params[1]), float(m.params[0]), float(brier_score_loss(yv, pr))
-Xte = te[F].apply(pd.to_numeric, errors="coerce"); Xte = Xte.fillna(Xte.median()).to_numpy()
-yte = te["ef_responder"].astype(int).to_numpy(); ycte = pd.to_numeric(te["ef_change"], errors="coerce").to_numpy()
-mu_p, sd_p = Xte.mean(0), Xte.std(0); sd_p[sd_p == 0] = 1
-prf = tc.loso_probs(d, F, "ef_responder")
-rowsB = []
-# BREATHE fixed-signature LOSO
-yf, pf = prf["y_true"].to_numpy(), prf["prob"].to_numpy()
-sl, ic, br = calib(yf, pf); lo, hi = bootci(yf, pf)
-fss_i = tc.facial_signature_score(d, feats=F, directions=D); ri, pi = stats.spearmanr(fss_i, d["ef_change"])
-rowsB.append({"cohort_analysis":"BREATHE fixed-signature LOSO","n":len(yf),"model_status":"features fixed; scaling+fit per fold",
- "auroc":round(roc_auc_score(yf,pf),3),"ci95":f"{lo:.2f}-{hi:.2f}","spearman_rho":round(ri,3),
- "spearman_p":f"{pi:.3g}","brier":round(br,3),"calib_slope":round(sl,2),"calib_intercept":round(ic,2)})
-# PSOPT frozen + recalibrated
-for nm, mu, sd in [("PSOPT frozen (BREATHE scaling)", mu_b, sd_b), ("PSOPT recalibrated (PSOPT scaling)", mu_p, sd_p)]:
-    pr = lr.predict_proba((Xte - mu) / sd)[:, 1]
-    sl, ic, br = calib(yte, pr); lo, hi = bootci(yte, pr)
-    fss = tc.facial_signature_score(te, feats=F, mu=pd.Series(mu, index=F), sd=pd.Series(sd, index=F), directions=D)
-    r_, p_ = stats.spearmanr(fss, ycte)
-    rowsB.append({"cohort_analysis":nm,"n":len(yte),
-        "model_status":"locked coefficients + locked threshold; " + ("frozen standardisation" if "frozen" in nm else "standardisation re-estimated (outcome-independent)"),
-        "auroc":round(roc_auc_score(yte,pr),3),"ci95":f"{lo:.2f}-{hi:.2f}","spearman_rho":round(r_,3),
-        "spearman_p":f"{p_:.3f}","brier":round(br,3),"calib_slope":round(sl,2),"calib_intercept":round(ic,2)})
-pd.DataFrame(rowsB).to_csv(OUT / "TableS5B_primary_validation.csv", index=False)
-print("[S5] model spec + validation written")
+# Tables S5A-S5C are written ONLY by 10_make_main_figures.py (equal-weight FSS, the marker of record).
+# The superseded fitted-logistic-regression versions that used to be written here overwrote them
+# whenever this script ran after stage 10, and have been removed.
 
 # ============================= Table S7B: heterogeneity =============================
-c1 = pd.read_csv(AOUT / "C_batch3/c1_arm_interaction.csv")
+# Table S7B: heterogeneity on the PRIMARY samples, read directly from stages 09 / 09b.
+# Primary model in both cohorts: post-EF ~ baseline EF + FSS + group + FSS x group (HC3, standardised);
+# the unadjusted change-score form is a sensitivity analysis.
+c1 = pd.read_csv(AOUT / "C_batch3/c1_arm_interaction.csv").set_index("scope")
 c1s = pd.read_csv(AOUT / "C_batch3/c1_status_interaction.csv")
 e5 = pd.read_csv(AOUT / "E5_external_arm/e5_arm_interaction.csv").set_index("term")
-import statsmodels.formula.api as smf
-g = tc.breathe_randomization(); bb = b.merge(g, on="subject_id", how="left")
-bb["FSS"] = tc.facial_signature_score(bb, feats=F, directions=D)
-dd = bb.rename(columns={"ef_pre":"efpre","ef_post":"efpost"}).dropna(subset=["efpre","efpost","FSS","randomization"]).copy()
-for c in ["FSS","efpost","efpre"]: dd[c] = (dd[c]-dd[c].mean())/dd[c].std()
-dd["arm"] = dd["randomization"].astype(int)
-m_full = smf.ols("efpost ~ efpre + FSS + C(arm)", data=dd).fit(cov_type="HC3")
-rowsH = [{"cohort_subgroup":"BREATHE, all participants","comparison":"3 randomised arms","n":int(c1.loc[0,"n"]),
-  "prognostic_FSS_beta":round(c1.loc[0,"FSS_prognostic_beta"],2),
-  "ci95":f"{c1.loc[0,'FSS_beta_lo']:.2f}-{c1.loc[0,'FSS_beta_hi']:.2f}",
-  "main_effect_p":f"{m_full.pvalues['FSS']:.3f}","interaction_term":"FSS x arm (omnibus)",
-  "interaction_p":f"{c1.loc[0,'FSSxarm_omnibus_p']:.3f}","partial_R2":round(c1.loc[0,"FSSxarm_partial_R2"],3),"robust_se":"HC3"},
- {"cohort_subgroup":"BREATHE, MCI only","comparison":"3 randomised arms","n":int(c1.loc[1,"n"]),
-  "prognostic_FSS_beta":round(c1.loc[1,"FSS_prognostic_beta"],2),
-  "ci95":f"{c1.loc[1,'FSS_beta_lo']:.2f}-{c1.loc[1,'FSS_beta_hi']:.2f}","main_effect_p":"[see note]",
-  "interaction_term":"FSS x arm (omnibus)","interaction_p":f"{c1.loc[1,'FSSxarm_omnibus_p']:.3f}",
-  "partial_R2":round(c1.loc[1,"FSSxarm_partial_R2"],3),"robust_se":"HC3"},
- {"cohort_subgroup":"BREATHE, CCT+RFB arm (mixed status)","comparison":"cognitively unimpaired vs MCI",
-  "n":int(c1s.loc[0,"n"]),"prognostic_FSS_beta":round(c1s.loc[0,"FSS_pooled_beta"],2),
-  "ci95":f"{c1s.loc[0,'FSS_pooled_lo']:.2f}-{c1s.loc[0,'FSS_pooled_hi']:.2f}","main_effect_p":"[see note]",
-  "interaction_term":"FSS x cognitive status","interaction_p":f"{c1s.loc[0,'FSSxstatus_omnibus_p']:.3f}",
-  "partial_R2":round(c1s.loc[0,"FSSxstatus_partial_R2"],3),"robust_se":"HC3"},
- {"cohort_subgroup":"PSOPT","comparison":"CCT+interface vs mental-leisure control","n":40,
-  "prognostic_FSS_beta":round(e5.loc["FSS","beta"],2),
-  "ci95":f"{e5.loc['FSS','ci_lo']:.2f}-{e5.loc['FSS','ci_hi']:.2f}","main_effect_p":f"{e5.loc['FSS','p']:.3f}",
-  "interaction_term":"FSS x arm","interaction_p":f"{e5.loc['FSS:C(grp)[T.PSOPT]','p']:.3f}",
-  "partial_R2":"","robust_se":"HC3"}]
+e5u = pd.read_csv(AOUT / "E5_external_arm/e5_arm_interaction_unadjusted.csv").set_index("term")
+_ci = lambda b, lo, hi: f"{b:.2f} ({lo:.2f} to {hi:.2f})"
+_pf = lambda p: "<.001" if p < .001 else (f"{p:.3f}".lstrip("0") if p < .01 else f"{p:.2f}".lstrip("0"))
+PRIM = "Primary: post-intervention EF ~ baseline EF + FSS + group + FSS x group"
+SENS = "Sensitivity: EF change ~ FSS + group + FSS x group (no baseline adjustment)"
+_int = [t for t in e5.index if t.startswith("FSS:")][0]; _intu = [t for t in e5u.index if t.startswith("FSS:")][0]
+rowsH = []
+for scope, lab in (("full", "BREATHE, all participants (3 arms)"), ("MCI_only", "BREATHE, MCI only (3 arms)")):
+    r = c1.loc[scope]
+    rowsH.append({"Model": PRIM, "Cohort / sample": lab, "N": int(r.n),
+                  "Prognostic FSS beta (95% CI)": _ci(r.FSS_prognostic_beta, r.FSS_beta_lo, r.FSS_beta_hi),
+                  "P (FSS)": _pf(r.FSS_main_p), "Interaction": "FSS x randomized arm",
+                  "P (interaction)": _pf(r.FSSxarm_omnibus_p), "Interaction partial R2": f"{r.FSSxarm_partial_R2:.3f}"})
+s = c1s.iloc[0]
+rowsH.append({"Model": PRIM, "Cohort / sample": "BREATHE, CCT+RFB arm: CU vs MCI", "N": int(s.n),
+              "Prognostic FSS beta (95% CI)": _ci(s.FSS_pooled_beta, s.FSS_pooled_lo, s.FSS_pooled_hi),
+              "P (FSS)": _pf(s.FSS_pooled_p), "Interaction": "FSS x cognitive status",
+              "P (interaction)": _pf(s.FSSxstatus_omnibus_p), "Interaction partial R2": f"{s.FSSxstatus_partial_R2:.3f}"})
+for model, tab, it in ((PRIM, e5, _int), (SENS, e5u, _intu)):
+    if model == SENS:
+        for scope, lab in (("full", "BREATHE, all participants (3 arms)"), ("MCI_only", "BREATHE, MCI only (3 arms)")):
+            r = c1.loc[scope]
+            rowsH.append({"Model": SENS, "Cohort / sample": lab, "N": int(r.n),
+                          "Prognostic FSS beta (95% CI)": _ci(r.unadj_FSS_beta, r.unadj_FSS_lo, r.unadj_FSS_hi),
+                          "P (FSS)": _pf(r.unadj_FSS_p), "Interaction": "FSS x randomized arm",
+                          "P (interaction)": _pf(r.unadj_FSSxarm_p), "Interaction partial R2": f"{r.unadj_FSSxarm_partial_R2:.3f}"})
+    m = tab.loc["FSS_main_effect"]
+    rowsH.append({"Model": model, "Cohort / sample": "PSOPT, all MCI (CCT+HMI vs MLA)", "N": int(tab.loc["n", "beta"]),
+                  "Prognostic FSS beta (95% CI)": _ci(m.beta, m.ci_lo, m.ci_hi), "P (FSS)": _pf(m.p),
+                  "Interaction": "FSS x randomized arm", "P (interaction)": _pf(tab.loc[it, "p"]),
+                  "Interaction partial R2": f"{tab.loc['interaction_partial_R2', 'beta']:.3f}"})
+_order = {PRIM: 0, SENS: 1}
+rowsH = sorted(rowsH, key=lambda r: (_order[r["Model"]], r["Cohort / sample"].startswith("PSOPT")))
 pd.DataFrame(rowsH).to_csv(OUT / "TableS7B_heterogeneity.csv", index=False)
 print("[S7B] heterogeneity written")
 print("\nDONE ->", OUT)

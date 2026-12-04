@@ -24,7 +24,7 @@ import pandas as pd
 from facial_signature import core as tc
 from facial_signature.feature_construction import normalize_subject_id
 
-ROOT = Path(__file__).parent
+from facial_signature.paths import ROOT  # resolves label/, data/, analysis_outputs/
 OUT = ROOT / "analysis_outputs/breathe_master_table"; OUT.mkdir(parents=True, exist_ok=True)
 FEATS = tc.PRIMARY_TOP3
 AU_SHORT = {FEATS[0]: "AU17_sd_session_sd", FEATS[1]: "AU17_median_session_range",

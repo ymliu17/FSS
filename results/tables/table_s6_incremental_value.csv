@@ -8,4 +8,4 @@ BREATHE,first 50%,Baseline characteristics + baseline EF,"age, sex, education ye
 BREATHE,full course,Behavioral,"mean within-session fatigue change, mean task accuracy, IIV-RT",84,0.228,0.421,0.193,26.32,<0.001,0.447,0.782,0.335,0.18 to 0.48
 BREATHE,full course,Baseline characteristics,"age, sex, education years, ADSCT",85,0.202,0.277,0.075,8.19,0.005,0.699,0.808,0.109,0.02 to 0.20
 BREATHE,full course,Baseline characteristics + baseline EF,"age, sex, education years, ADSCT, baseline EF",85,0.639,0.689,0.05,12.57,<0.001,0.81,0.869,0.06,-0.01 to 0.14
-PSOPT,full course,Baseline characteristics + baseline EF (external),"age, sex, education, baseline EF (ADSCT and behavioral measures unavailable)",36,0.226,0.253,0.027,[not stored],0.305,0.696,0.742,0.046,[not stored; exploratory]
+PSOPT,full course,Baseline characteristics + baseline EF (external),"age, sex, education, baseline EF (ADSCT and behavioral measures unavailable)",35,0.22,0.24,0.02,[not stored],0.394,0.732,0.76,0.028,[not stored; exploratory]

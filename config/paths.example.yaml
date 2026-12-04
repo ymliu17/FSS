@@ -58,7 +58,7 @@ inputs:
   # Schema: data/schemas/psopt_windows.schema.yaml
   psopt_windows: psopt_windows.csv
 
-  # Executive-function responder labels (four-task TabCAT composite).
+  # Executive-function responder labels (four-task EF composite; EXAMINER tasks administered on tablet via TabCAT).
   # Schema: data/schemas/psopt_labels.schema.yaml
   psopt_labels: psopt_ef_responder_labels.csv
 

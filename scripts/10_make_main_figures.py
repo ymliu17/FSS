@@ -3,6 +3,7 @@ equal-weight FSS as the marker of record (locked formula + locked univariable lo
 
 # --- release runtime preamble (added during publication packaging) -------------
 from facial_signature.runtime import start_run
+from facial_signature.paths import ROOT  # resolves label/, data/, analysis_outputs/
 _RUN = start_run(__file__)
 # ------------------------------------------------------------------------------
 
@@ -17,9 +18,11 @@ from matplotlib.patches import Patch
 from facial_signature import core as tc
 from facial_signature.feature_construction import normalize_subject_id as norm
 from facial_signature import plotting as _figstyle
-import D2_early_session as D2, E1_external_psopt as E1
-
-FIG = Path("analysis_outputs/figures"); SUP = Path("analysis_outputs/supplement"); AOUT = Path("analysis_outputs")
+from facial_signature.paths import legacy
+D2 = legacy("D2_early_session")
+E1 = legacy("E1_external_psopt")
+FIG = ROOT / "analysis_outputs/figures"; SUP = ROOT / "analysis_outputs/supplement"; AOUT = ROOT / "analysis_outputs"
+FIG.mkdir(parents=True, exist_ok=True); SUP.mkdir(parents=True, exist_ok=True)
 BR, PS, GRAY, INK = "#007C92", "#009B76", "#bdbdbd", "#333333"
 F, D = tc.PRIMARY_TOP3, tc.PRIMARY_DIRECTIONS
 SEED = 42
@@ -178,9 +181,9 @@ pair_title(f,a0,a1_,"BREATHE — interval analysis (internal)",BR); pair_title(f
 f.savefig(FIG/"fig_interval.png",dpi=300,bbox_inches="tight"); f.savefig(FIG/"fig_interval.pdf",bbox_inches="tight"); plt.close(f)
 
 # ================= FIGURE S2 =================
-perm=pd.read_csv(AOUT/"A1_batch1/fss_permutation.csv").set_index("test")
-ni=pd.read_csv(AOUT/"A1_batch1/fss_null_internal.csv")["perm_auroc"].to_numpy()
-ne=pd.read_csv(AOUT/"A1_batch1/fss_null_external.csv")["perm_auroc"].to_numpy()
+perm=pd.read_csv(AOUT/"permutation/fss_permutation.csv").set_index("test")
+ni=pd.read_csv(AOUT/"permutation/fss_null_internal.csv")["perm_auroc"].to_numpy()
+ne=pd.read_csv(AOUT/"permutation/fss_null_external.csv")["perm_auroc"].to_numpy()
 fig,axes=plt.subplots(2,2,figsize=(14,11))
 for ax,null,key,col,ttl in [(axes[0,0],ni,"internal_full_pipeline_FSS",BR,"BREATHE: full-pipeline permutation"),
                             (axes[0,1],ne,"external_frozen_FSS",PS,"PSOPT: conditional permutation (frozen FSS)")]:

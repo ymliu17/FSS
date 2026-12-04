@@ -16,11 +16,15 @@ _RUN = start_run(__file__)
 import numpy as np, pandas as pd
 from pathlib import Path
 from facial_signature import core as tc
-import D1c_incremental_two_base as D1c
-from E1_external_psopt import sig_from, cut
+from facial_signature.paths import legacy
+D1c = legacy("D1c_incremental_two_base")
+from facial_signature.paths import legacy
+_legacy_E1_external_psopt = legacy("E1_external_psopt")
+sig_from = _legacy_E1_external_psopt.sig_from
+cut = _legacy_E1_external_psopt.cut
 from facial_signature.feature_construction import normalize_subject_id
 
-ROOT = Path(__file__).parent
+from facial_signature.paths import ROOT  # resolves label/, data/, analysis_outputs/
 OUT = ROOT / "analysis_outputs/D1c_incremental_two_base"; OUT.mkdir(parents=True, exist_ok=True)
 F = tc.PRIMARY_TOP3
 BASES = [(["fat_mean", "acc_mean", "iiv_mean"], "session-process (fatigue+accuracy+IIV-RT)"),

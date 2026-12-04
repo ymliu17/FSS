@@ -138,7 +138,7 @@ restricted study data:
 | `breathe_merged` | demographics, cognitive status, randomisation arm, baseline covariates |
 | `psopt_signatures` | participant-level facial signatures (PSOPT) |
 | `psopt_windows` | window-level (120 s) facial features (PSOPT) |
-| `psopt_labels` | executive-function responder labels (four-task TabCAT composite) |
+| `psopt_labels` | executive-function responder labels (four-task EF composite; EXAMINER tasks administered on tablet via TabCAT) |
 
 Each is documented in [`data/schemas/`](data/schemas/) — column names, dtypes, expected row counts,
 and which columns are strictly required. Scripts **fail with an explicit error** naming the missing

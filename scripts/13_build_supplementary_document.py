@@ -76,9 +76,8 @@ def portrait():
 
 # ---------- verified values pulled from outputs ----------
 S5B = pd.read_csv(SUP/"TableS5B_primary_validation.csv")
-perm = pd.read_csv(AOUT/"A1_batch1/fss_permutation.csv").set_index("test")
+perm = pd.read_csv(AOUT/"permutation/fss_permutation.csv").set_index("test")
 S4A = pd.read_csv(SUP/"TableS4A_selection_cascade.csv")
-nested = pd.read_csv(AOUT/"A1_batch1/a1_c1_nested_vs_fixed.csv").set_index("estimator")
 d2 = pd.read_csv(AOUT/"D2_early_session/d2_loso_by_window.csv").set_index("window")
 e1 = pd.read_csv(AOUT/"E1_external_psopt/e1_external_by_window.csv").set_index("window")
 frozen = S5B[S5B.cohort_analysis.str.contains("frozen")].iloc[0]
@@ -128,12 +127,13 @@ P("BREATHE delivered five processing-speed/attention (PS/A) cognitive challenges
 H("Outcome and covariate definitions", 2)
 P("The executive-function (EF) composite was computed at pre- and post-intervention in each cohort as "
   "the mean of z-standardised scores from four executive tasks. In BREATHE (NIH EXAMINER) the components "
-  "were dot counting, flanker, working memory and set shifting. In PSOPT (TabCAT) the components were "
+  "were dot counting, flanker, working memory and set shifting. In PSOPT (EXAMINER tasks administered on tablet via TabCAT) the components were "
   "DotCounting, Flanker, RunningDots and SetShifting, each standardised over all available "
-  "participant-visits before averaging within participant-visit. The batteries share three components "
-  "(dot counting, flanker, set shifting) and differ in the fourth, so composites are cohort-specific and "
-  "are not on a common absolute scale; this motivated the cohort-independent responder definition and "
-  "the use of rank-based statistics throughout.")
+  "participant-visits before averaging within participant-visit. The same four tasks were used in both "
+  "cohorts (the working-memory task, Running Dots, is recorded as wm in BREATHE); alternate test versions "
+  "were used at pre- and post-intervention. Because each composite is z-standardised within its own "
+  "cohort, composites are not on a common absolute scale across cohorts; this motivated the "
+  "cohort-independent responder definition and the use of rank-based statistics throughout.")
 P("EF change was defined as post- minus pre-intervention composite, and binary EF response as any "
   "measurable improvement (EF change > 0), applied identically in both cohorts. Conventional behavioral "
   "measures (BREATHE only) were mean within-session fatigue change, mean task accuracy, and "

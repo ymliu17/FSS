@@ -145,7 +145,16 @@ def make_selector(c: Cohorts) -> Callable[[np.ndarray, np.ndarray], tuple[list[i
     nested cross-validation and the internal permutation null both call it
     inside each fold / each permutation rather than once up front.
     """
-    X, au = c.X, c.au
+    return make_selector_from(c.X, c.au)
+
+
+def make_selector_from(X: np.ndarray, au: np.ndarray):
+    """The same cascade as :func:`make_selector`, over an arbitrary feature matrix.
+
+    ``X`` is participants x eligible features and ``au`` the action unit of each
+    column. Used when the analysis sample is a subset of the development cohort
+    (e.g. complete cases for a covariate model in the incremental analyses).
+    """
 
     def select_on(mask: np.ndarray, ef_change: np.ndarray) -> tuple[list[int], list[float]]:
         Xs = X[mask]

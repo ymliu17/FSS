@@ -38,8 +38,32 @@ from facial_signature import core as tc
 from facial_signature.feature_construction import normalize_subject_id
 from facial_signature.core import session_stats, subject_stats
 
-ROOT = Path(__file__).parent
+from facial_signature.paths import ROOT  # resolves label/, data/, analysis_outputs/
 OUT = ROOT / "analysis_outputs/C_batch3"; OUT.mkdir(parents=True, exist_ok=True)
+
+# --- vendored from the archived B2_batch2_audit.py (not part of this release) ------------
+# NOTE: this fits the SUPERSEDED fitted three-feature logistic regression, not the FSS.
+# It is used only for the recording-quality stratum check (c3_quality_stratum_perf.csv),
+# which is not reported in the paper. Switch to the FSS before reporting that analysis.
+def _z_impute(Xtr, Xte):
+    med = np.nanmedian(Xtr, 0)
+    Xtr = np.where(np.isnan(Xtr), med, Xtr); Xte = np.where(np.isnan(Xte), med, Xte)
+    mu = Xtr.mean(0); sd = Xtr.std(0); sd[sd == 0] = 1
+    return (Xtr - mu) / sd, (Xte - mu) / sd
+
+
+def _loso_probs_fixed_lr(d, feats=None):
+    from sklearn.linear_model import LogisticRegression
+    feats = feats or tc.PRIMARY_TOP3
+    y = d["ef_responder"].astype(int).to_numpy(); X = d[feats].apply(pd.to_numeric, errors="coerce").to_numpy()
+    prob = np.full(len(d), np.nan)
+    for i in range(len(d)):
+        tr = np.ones(len(d), bool); tr[i] = False
+        Xtr, Xte = _z_impute(X[tr], X[i:i+1])
+        prob[i] = LogisticRegression(C=1.0, class_weight="balanced", max_iter=2000).fit(Xtr, y[tr]).predict_proba(Xte)[0, 1]
+    return prob
+# -------------------------------------------------------------------------------------------
+
 SEED = 42; N_BOOT = 2000; N_PERM = 2000
 F = tc.PRIMARY_TOP3
 WF = ["AU17_mean", "AU10_mean", "AU05_mean"]
@@ -57,7 +81,8 @@ def boot_ci(y, s, fn, seed=SEED, nb=N_BOOT):
 
 # ============================ C1 arm interaction ============================
 def c1_arm():
-    b = tc.load_breathe().dropna(subset=["ef_change"]).reset_index(drop=True)
+    # Primary analysis sample: complete signature + EF outcome (N=87), as in every other analysis.
+    b = tc.load_breathe().dropna(subset=list(F) + ["ef_change", "ef_responder"]).reset_index(drop=True)
     b["FSS"] = tc.facial_signature_score(b, F)
     b = b.drop(columns=[c for c in ["cognitive_status", "randomization"] if c in b.columns])
     g = tc.breathe_groups()  # subject_id, group, cognitive_status(source-of-truth), randomization
@@ -70,7 +95,8 @@ def c1_arm():
     d = d.dropna(subset=["efpre", "efpost", "FSS"]).copy()
     # fully standardize (EF and FSS) on the full analysis cohort so the FSS coefficient reads as
     # a standardized beta: SD change in baseline-adjusted EF per 1-SD higher FSS (matches Methods).
-    for c in ["FSS", "efpost", "efpre"]:
+    d["efchg"] = pd.to_numeric(d["ef_change"], errors="coerce")
+    for c in ["FSS", "efpost", "efpre", "efchg"]:
         d[c] = (d[c] - d[c].mean()) / d[c].std()
     rows = []
     for scope, dd in [("full", d), ("MCI_only", d[d["cog"] == 1])]:
@@ -96,7 +122,14 @@ def c1_arm():
                 m = smf.ols("efpost ~ efpre + FSS", data=sub).fit(cov_type="HC3")
                 ci = m.conf_int().loc["FSS"].tolist()
                 arm_slopes[a] = (m.params["FSS"], ci[0], ci[1], len(sub))
-        rows.append({"scope": scope, "n": len(dd),
+        # sensitivity: unadjusted change-score form (no baseline-EF adjustment)
+        base_u = smf.ols("efchg ~ FSS + C(arm)", data=dd).fit(cov_type="HC3")
+        full_u = smf.ols("efchg ~ FSS * C(arm)", data=dd).fit(cov_type="HC3")
+        int_u = full_u.f_test(" , ".join(f"{t} = 0" for t in full_u.params.index if "FSS:C(arm)" in t))
+        rows.append({"scope": scope, "n": len(dd), "FSS_main_p": float(base.pvalues["FSS"]),
+                     "unadj_FSS_beta": base_u.params["FSS"], "unadj_FSS_lo": base_u.conf_int().loc["FSS"][0],
+                     "unadj_FSS_hi": base_u.conf_int().loc["FSS"][1], "unadj_FSS_p": float(base_u.pvalues["FSS"]),
+                     "unadj_FSSxarm_p": float(int_u.pvalue), "unadj_FSSxarm_partial_R2": full_u.rsquared - base_u.rsquared,
                      "arm_omnibus_F": float(arm_F.fvalue) if arm_F else np.nan,
                      "arm_omnibus_p": float(arm_F.pvalue) if arm_F else np.nan,
                      "FSSxarm_omnibus_F": float(int_F.fvalue) if int_F else np.nan,
@@ -125,7 +158,7 @@ def c1_arm():
                            "FSSxstatus_omnibus_F": float(int_F.fvalue) if int_F else np.nan,
                            "FSSxstatus_omnibus_p": float(int_F.pvalue) if int_F else np.nan,
                            "FSSxstatus_partial_R2": full_s.rsquared - base_s.rsquared,
-                           "FSS_pooled_beta": base_s.params.get("FSS", np.nan),
+                           "FSS_pooled_beta": base_s.params.get("FSS", np.nan), "FSS_pooled_p": float(base_s.pvalues["FSS"]),
                            "FSS_pooled_lo": base_s.conf_int().loc["FSS"][0] if "FSS" in base_s.params.index else np.nan,
                            "FSS_pooled_hi": base_s.conf_int().loc["FSS"][1] if "FSS" in base_s.params.index else np.nan})
         print(f"[C1-status] arm {a} (mixed HC={n_hc}/MCI={n_mci}, N={len(sub)}): "
@@ -251,7 +284,7 @@ def c3_fairness():
     rows.append({"test": "FSS~ef_change | quality-adjusted", "stat": "partial_r", "value": pr[0]})
     rows.append({"test": "FSS~ef_change | quality-adjusted", "stat": "partial_p", "value": pr[1]})
     # (5) performance by quality stratum (median split on valid_windows)
-    from B2_batch2_audit import loso_probs_fixed
+    loso_probs_fixed = _loso_probs_fixed_lr
     med = d["valid_windows"].median()
     perf = []
     for name, sub in [("high_quality", d[d.valid_windows >= med]), ("low_quality", d[d.valid_windows < med])]:

@@ -194,3 +194,57 @@ def test_no_public_module_imports_from_the_archive():
             if re.search(rf"(^|\s)(import|from)\s+{bad}\b", text, re.M):
                 offenders.append(f"{p.relative_to(repo_root())} imports {bad}")
     assert not offenders, "release code depends on archived modules:\n  " + "\n  ".join(offenders)
+
+
+def test_scripts_use_no_flat_layout_idioms():
+    """Scripts must not rely on the original flat project layout.
+
+    Both idioms below silently broke after the scripts moved into scripts/ and were
+    renamed: ``ROOT = Path(__file__).parent`` (ROOT then points at scripts/), and
+    importing a sibling script by its ORIGINAL module name. Use
+    ``facial_signature.paths.ROOT`` and ``facial_signature.paths.legacy`` instead.
+    """
+    from facial_signature.paths import LEGACY_MODULES
+    archived = ("B2_batch2_audit", "A1_batch1_audit", "make_supplement", "make_figure",
+                "update_fss_outputs", "make_fss_primary", "make_task_ci", "_regen_perm_null")
+    names = "|".join(list(LEGACY_MODULES) + list(archived))
+    offenders = []
+    for p in sorted(repo_root().glob("scripts/**/*.py")):
+        text = p.read_text()
+        if re.search(r"^\s*ROOT\s*=\s*Path\(__file__\)", text, re.M):
+            offenders.append(f"{p.relative_to(repo_root())}: ROOT = Path(__file__)")
+        for m in re.finditer(rf"^\s*(?:import|from)\s+({names})\b", text, re.M):
+            offenders.append(f"{p.relative_to(repo_root())}: imports legacy module {m.group(1)}")
+        if re.search(r'Path\("(?:label|data)/', text):
+            offenders.append(f"{p.relative_to(repo_root())}: CWD-relative label/ or data/ path")
+    assert not offenders, "flat-layout idioms found:\n  " + "\n  ".join(offenders)
+
+
+def test_legacy_names_resolve_to_existing_scripts():
+    from facial_signature.paths import LEGACY_MODULES
+    missing = [f"{old} -> {new}" for old, new in LEGACY_MODULES.items()
+               if not list(repo_root().glob(f"scripts/**/{new}.py"))]
+    assert not missing, f"legacy module map points at missing scripts: {missing}"
+
+
+@requires_data
+def test_psopt_unknown_education_code_is_missing():
+    """PSOPT codes unknown education as 999; it must never enter a model as 999 years."""
+    from facial_signature.paths import legacy
+    cov = legacy("E4_external_incremental").load_covariates()
+    assert (cov["edu"].dropna() < 100).all(), "education value >= 100 years (unknown code 999?)"
+
+
+def test_each_output_file_has_exactly_one_writer():
+    """Two scripts writing the same file make results depend on run order.
+
+    This happened twice: stage 12 overwrote the FSS Tables S5A/S5B with superseded
+    logistic-regression versions, and stage 11 overwrote the FSS Figure S2.
+    """
+    pat = re.compile(r'(?:to_csv|savefig|save)\(\s*[^)]*?"((?:Table|figure|fig_)[A-Za-z0-9_]+\.(?:csv|png|pdf|docx))"')
+    writers: dict[str, set[str]] = {}
+    for p in repo_root().glob("scripts/**/*.py"):
+        for m in pat.finditer(p.read_text()):
+            writers.setdefault(m.group(1), set()).add(p.name)
+    dup = {f: sorted(s) for f, s in writers.items() if len(s) > 1}
+    assert not dup, f"output files written by more than one script: {dup}"

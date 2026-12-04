@@ -32,7 +32,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-ROOT = Path(__file__).parent
+from facial_signature.paths import ROOT  # resolves label/, data/, analysis_outputs/
 DET = sys.argv[1] if len(sys.argv) > 1 else "v1"
 RAW = ROOT / ("data/processed/PSOPT/face_frames_120s.csv" if DET == "v1"
               else "data/processed/PSOPT/face_frames_120s_v2.csv")

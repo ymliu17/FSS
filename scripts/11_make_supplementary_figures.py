@@ -2,6 +2,7 @@
 
 # --- release runtime preamble (added during publication packaging) -------------
 from facial_signature.runtime import start_run
+from facial_signature.paths import ROOT  # resolves label/, data/, analysis_outputs/
 _RUN = start_run(__file__)
 # ------------------------------------------------------------------------------
 
@@ -14,8 +15,9 @@ import statsmodels.api as sm
 from sklearn.metrics import brier_score_loss
 from facial_signature import core as tc
 from facial_signature import plotting as _figstyle
-OUT = Path("analysis_outputs/supplement"); OUT.mkdir(parents=True, exist_ok=True)
-FIG = Path("analysis_outputs/figures"); AOUT = Path("analysis_outputs")
+OUT = ROOT / "analysis_outputs/supplement"; OUT.mkdir(parents=True, exist_ok=True)
+FIG = ROOT / "analysis_outputs/figures"; AOUT = ROOT / "analysis_outputs"
+FIG.mkdir(parents=True, exist_ok=True)
 F, D = tc.PRIMARY_TOP3, tc.PRIMARY_DIRECTIONS
 BR, PS, GRAY, INK = "#007C92", "#009B76", "#bdbdbd", "#333333"
 b = tc.load_breathe(); p = tc.load_psopt()
@@ -28,7 +30,8 @@ S2 = [
  ("BREATHE","Primary nested LOSO model","full course",88,1,87,"Incomplete AU10 feature","3 features + ef_change/responder"),
  ("BREATHE","Fixed-signature LOSO","full course",88,1,87,"Incomplete AU10 feature","3 features + ef_responder"),
  ("BREATHE","FSS-EF association","full course",88,1,87,"Incomplete AU10 feature","3 features + ef_change"),
- ("BREATHE","Behavioral incremental model","full course",87,3,84,"Missing fatigue/accuracy/IIV-RT","3 features + ef_change + fatigue,accuracy,IIV-RT"),
+ ("BREATHE","Behavioral incremental model (primary analysis)","full course",87,4,83,"Missing fatigue/accuracy/IIV-RT","3 features + ef_change + fatigue,accuracy,IIV-RT"),
+ ("BREATHE","Behavioral incremental model (interval reconstruction)","full course",88,4,84,"Missing fatigue/accuracy/IIV-RT","as above (interval-rebuilt)"),
  ("BREATHE","Behavioral incremental model","first 50%",82,4,78,"Missing behavioral covariates or non-computable interval features","as above (interval-rebuilt)"),
  ("BREATHE","Behavioral incremental model","first 25%",71,3,68,"Missing behavioral covariates or non-computable interval features","as above (interval-rebuilt)"),
  ("BREATHE","Baseline-characteristics model","full course",87,2,85,"Missing age/sex/education/ADSCT","3 features + ef_change + age,sex,education,ADSCT"),
@@ -44,8 +47,8 @@ S2 = [
  ("BREATHE","Single-task only: Search","full course",88,1,87,"Features not computable from this task alone","task-restricted rebuilt features + EF"),
  ("BREATHE","Single-task only: Sweeps","full course",88,9,79,"Features not computable from this task alone","task-restricted rebuilt features + EF"),
  ("BREATHE","Single-task only: UFOV","full course",88,14,74,"Features not computable from this task alone","task-restricted rebuilt features + EF"),
- ("BREATHE","Arm model, all participants","full course",88,0,88,"-","ef_pre, ef_post, FSS, randomisation"),
- ("BREATHE","Arm model, MCI only","full course",88,28,60,"Cognitively unimpaired participants excluded","as above, MCI subset"),
+ ("BREATHE","Arm model, all participants","full course",87,0,87,"-","ef_pre, ef_post, FSS, randomisation"),
+ ("BREATHE","Arm model, MCI only","full course",87,28,59,"Cognitively unimpaired participants excluded","as above, MCI subset"),
  ("BREATHE","CCT+RFB cognitive-status model","full course",51,0,51,"-","as above, arm 1 only (28 CU, 23 MCI)"),
  ("PSOPT","Source records","-",54,10,44,"No session video available","facial signature"),
  ("PSOPT","Usable recording + EF change","-",44,4,40,"Recording quality criteria unmet or missing post EF","usable_strict + ef_change"),
@@ -53,8 +56,8 @@ S2 = [
  ("PSOPT","Recalibrated external validation","full course",40,1,39,"Incomplete AU10/AU17 feature","3 features + ef_responder/ef_change"),
  ("PSOPT","Interval validation","first 25%",40,1,39,"Incomplete features","3 interval-rebuilt features + EF"),
  ("PSOPT","Interval validation","first 50%",40,1,39,"Incomplete features","3 interval-rebuilt features + EF"),
- ("PSOPT","Adjusted incremental model","full course",39,3,36,"Missing age/sex/education/baseline EF","3 features + ef_change + age,sex,education,ef_pre"),
- ("PSOPT","Arm model","full course",40,0,40,"-","ef_change, FSS, randomisation group (21 vs 19)")]
+ ("PSOPT","Adjusted incremental model","full course",39,4,35,"Missing age/sex/education/baseline EF (education coded unknown for 1)","3 features + ef_change + age,sex,education,ef_pre"),
+ ("PSOPT","Arm model","full course",39,0,39,"-","ef_pre, ef_post, FSS, randomisation group (20 vs 19)")]
 pd.DataFrame(S2, columns=["cohort","analysis","interval_or_subgroup","initial_eligible_N","excluded_N","final_N",
                           "exclusion_reason","required_variables"]).to_csv(OUT/"TableS2_participant_flow.csv", index=False)
 
@@ -78,7 +81,8 @@ for _,r in e.iterrows():
       "delta_auroc":round(r["dAUROC"],3),"delta_auroc_ci95":f"{r['dAUROC_lo']:.2f} to {r['dAUROC_hi']:.2f}"})
 e4=pd.read_csv(AOUT/"E4_external_incremental/e4_incremental_models.csv").set_index("model")
 rows.append({"cohort":"PSOPT","interval":"full course","base_model":"Baseline characteristics + baseline EF (external)",
-  "covariates":"age, sex, education, baseline EF (ADSCT and behavioral measures unavailable)","n":36,
+  "covariates":"age, sex, education, baseline EF (ADSCT and behavioral measures unavailable)",
+  "n":int(pd.read_csv(AOUT/"E4_external_incremental/e4_partial_correlation.csv").query("model == 'partial'")["n"].iloc[0]),
   "base_R2":round(e4.loc["M0 covariates","R2"],3),"R2_with_FSS":round(e4.loc["M2 cov+FSS","R2"],3),
   "delta_R2":round(e4.loc["delta","R2"],3),"partial_F":"[not stored]","partial_F_p":f"{e4.loc['partialF_p','R2']:.3f}",
   "base_auroc":round(e4.loc["M0 covariates","nested_auroc"],3),"auroc_with_FSS":round(e4.loc["M2 cov+FSS","nested_auroc"],3),
@@ -146,33 +150,9 @@ axC.set_xlabel("Valid 120-s windows per participant"); axC.set_ylabel("Participa
 axC.legend(fontsize=10.5,frameon=False); axC.spines[["top","right"]].set_visible(False)
 fig.savefig(FIG/"figureS1.png",dpi=300,bbox_inches="tight"); fig.savefig(FIG/"figureS1.pdf",bbox_inches="tight"); plt.close(fig)
 
-# ================= Figure S2: calibration (frozen vs recalibrated) =================
-from sklearn.linear_model import LogisticRegression
-d=b.dropna(subset=F+["ef_change","ef_responder"]).reset_index(drop=True)
-te=p.dropna(subset=F+["ef_change","ef_responder"]).reset_index(drop=True)
-Xtr=d[F].apply(pd.to_numeric,errors="coerce"); Xtr=Xtr.fillna(Xtr.median()).to_numpy()
-Xte=te[F].apply(pd.to_numeric,errors="coerce"); Xte=Xte.fillna(Xte.median()).to_numpy()
-ytr=d["ef_responder"].astype(int).to_numpy(); yte=te["ef_responder"].astype(int).to_numpy()
-mub,sdb=Xtr.mean(0),Xtr.std(0); sdb[sdb==0]=1; mup,sdp=Xte.mean(0),Xte.std(0); sdp[sdp==0]=1
-lr=LogisticRegression(C=1,class_weight="balanced",max_iter=2000).fit((Xtr-mub)/sdb,ytr)
-fig,axes=plt.subplots(1,2,figsize=(12,5.8))
-for ax,(nm,mu,sd) in zip(axes,[("Frozen standardisation",mub,sdb),("Site recalibration",mup,sdp)]):
-    pr=lr.predict_proba((Xte-mu)/sd)[:,1]
-    e_=1e-6; prc=np.clip(pr,e_,1-e_); logit=np.log(prc/(1-prc))
-    m=sm.Logit(yte,sm.add_constant(logit)).fit(disp=0)
-    q=pd.qcut(pr,4,labels=False,duplicates="drop")
-    xm=[pr[q==i].mean() for i in sorted(set(q))]; ym=[yte[q==i].mean() for i in sorted(set(q))]
-    ax.plot([0,1],[0,1],color=GRAY,lw=1.2,ls="--")
-    ax.plot(xm,ym,"-o",color=PS,lw=2.4,ms=10)
-    ax.set_xlim(0,1); ax.set_ylim(0,1); ax.set_xlabel("Mean predicted probability")
-    ax.set_ylabel("Observed responder fraction")
-    ax.set_title(nm,color=PS,fontweight="bold",fontsize=14)
-    ax.text(0.04,0.96,f"slope = {m.params[1]:.2f}\nintercept = {m.params[0]:.2f}\nBrier = {brier_score_loss(yte,pr):.3f}",
-            transform=ax.transAxes,va="top",fontsize=12)
-    ax.spines[["top","right"]].set_visible(False); ax.grid(True,color="#e8e8e8",lw=0.7); ax.set_axisbelow(True)
-axes[0].text(-0.16,1.06,"A",transform=axes[0].transAxes,fontsize=21,fontweight="bold")
-axes[1].text(-0.16,1.06,"B",transform=axes[1].transAxes,fontsize=21,fontweight="bold")
-fig.tight_layout(); fig.savefig(FIG/"figureS2.png",dpi=300,bbox_inches="tight"); fig.savefig(FIG/"figureS2.pdf",bbox_inches="tight"); plt.close(fig)
+# Figure S2 is drawn ONLY by 10_make_main_figures.py (FSS permutation nulls and calibration).
+# The superseded fitted-logistic-regression version that used to be drawn here overwrote it
+# whenever this script ran after stage 10, and has been removed.
 
 # ================= Figure S3: exploratory robustness =================
 fig,axes=plt.subplots(1,2,figsize=(15,6))

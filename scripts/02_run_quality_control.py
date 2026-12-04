@@ -20,7 +20,7 @@ import matplotlib.pyplot as plt
 from facial_signature import core as tc
 from facial_signature.feature_construction import normalize_subject_id, read_outcomes
 
-ROOT = Path(__file__).parent
+from facial_signature.paths import ROOT  # resolves label/, data/, analysis_outputs/
 OUT = ROOT / "analysis_outputs/V3_sample_flow_quality"; OUT.mkdir(parents=True, exist_ok=True)
 FEATS = tc.PRIMARY_TOP3
 

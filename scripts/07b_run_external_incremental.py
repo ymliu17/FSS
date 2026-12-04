@@ -22,6 +22,7 @@ Outputs: analysis_outputs/E4_external_incremental/
 
 # --- release runtime preamble (added during publication packaging) -------------
 from facial_signature.runtime import start_run
+from facial_signature.paths import ROOT  # resolves label/, data/, analysis_outputs/
 _RUN = start_run(__file__)
 # ------------------------------------------------------------------------------
 
@@ -34,7 +35,7 @@ from sklearn.metrics import roc_auc_score
 from sklearn.preprocessing import StandardScaler
 from pathlib import Path
 
-from facial_signature.core import (ROOT, SEED, load_breathe, load_psopt,
+from facial_signature.core import (SEED, load_breathe, load_psopt,
                          facial_signature_score, PRIMARY_TOP3, PRIMARY_DIRECTIONS,
                          SECONDARY_3AU, SECONDARY_3AU_DIRECTIONS)
 
@@ -51,7 +52,7 @@ def load_covariates():
     d["subject_id"] = "P" + d[idc].astype(str)
     d["age"] = pd.to_numeric(d["age_demos"], errors="coerce")
     d["sex"] = pd.to_numeric(d["gender"], errors="coerce")            # 1/2
-    d["edu"] = pd.to_numeric(d["stnedu_years_demos"], errors="coerce")  # standardized years
+    d["edu"] = pd.to_numeric(d["stnedu_years_demos"], errors="coerce").replace(999, np.nan)  # standardized years; 999 = unknown
     cov = d[["subject_id", "age", "sex", "edu"]].drop_duplicates("subject_id")
     # ef_pre from labels
     pl = pd.read_csv(PSOPT_LABELS)

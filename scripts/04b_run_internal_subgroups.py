@@ -24,7 +24,7 @@ from facial_signature import core as tc
 from facial_signature.feature_construction import normalize_subject_id, read_outcomes
 from facial_signature.core import session_stats, subject_stats
 
-ROOT = Path(__file__).parent
+from facial_signature.paths import ROOT  # resolves label/, data/, analysis_outputs/
 OUT = ROOT / "analysis_outputs/D1_main_prediction"; OUT.mkdir(parents=True, exist_ok=True)
 FEATS = tc.PRIMARY_TOP3
 WF = ["AU17_mean", "AU10_mean", "AU05_mean"]   # channels used by the top-3 features

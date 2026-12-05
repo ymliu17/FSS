@@ -248,3 +248,36 @@ def test_each_output_file_has_exactly_one_writer():
             writers.setdefault(m.group(1), set()).add(p.name)
     dup = {f: sorted(s) for f, s in writers.items() if len(s) > 1}
     assert not dup, f"output files written by more than one script: {dup}"
+
+
+def test_net_benefit_reference_identities():
+    """Predicting everyone positive equals treat-all; a perfect predictor earns the prevalence."""
+    import numpy as np
+    y = np.array([1, 1, 1, 0, 0, 1, 0, 1, 1, 0])
+    allpos = pl.net_benefit(y, np.ones(len(y)))
+    assert np.allclose(allpos.model, allpos.treat_all)
+    perfect = pl.net_benefit(y, y.astype(float))
+    assert np.allclose(perfect.model, y.mean())
+    assert len(pl.DCA_THRESHOLDS) == 19
+
+
+@requires_data
+def test_signature_composition_published_row_matches_primary(cohorts, published):
+    rows = {r["signature"]: r for r in pl.signature_composition(cohorts)}
+    pub = rows["Published: AU10-, AU17-, AU05+"]
+    assert pub["breathe_auroc"] == pytest.approx(published["breathe_fixed_auroc"], abs=TOL)
+    assert pub["psopt_frozen_auroc"] == pytest.approx(published["psopt_frozen_auroc"], abs=TOL)
+    assert pub["psopt_recalibrated_auroc"] == pytest.approx(published["psopt_recalibrated_auroc"], abs=TOL)
+    assert all(r["breathe_n"] == 87 and r["psopt_n"] == 39 for r in rows.values())
+
+
+@requires_data
+def test_decision_curve_uses_the_locked_link(cohorts):
+    import facial_signature as fs
+    import numpy as np
+    _row, fss, link = pl.develop_fixed_signature(cohorts)
+    dca = pl.decision_curve(cohorts, fss, link)
+    assert float(link.params[0]) == pytest.approx(fs.LINK_INTERCEPT, abs=5e-4)
+    # response and non-response curves share n; prevalences sum to one
+    g = dca.groupby(["cohort", "target"]).prevalence.first().unstack()
+    assert np.allclose(g.sum(axis=1), 1.0)

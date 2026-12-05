@@ -38,6 +38,18 @@ file has more than one writer (it reports exactly these two collisions on the 1.
 - EF battery description corrected: both cohorts used the same NIH EXAMINER tasks (PSOPT administered
   them on tablet via TabCAT). 1.0.0 wrongly described a "cross-instrument" validation.
 
+### New analyses (Table S13, Table S14, Figure S4)
+- **Stage 05c, signature composition.** Rescores the fixed signature with AU24 in place of AU05
+  (the two features that compete for the positive slot under nested LOSO) and with the two negative
+  features alone. BREATHE AUROC 0.80 / 0.80 / 0.77; PSOPT frozen 0.78 / 0.74 / 0.75. The AU05 and AU24
+  features are essentially uncorrelated (Spearman ρ = 0.02), so the signal is carried mainly by AU10−
+  and AU17−.
+- **Stage 05d, decision-curve analysis** of the locked FSS through the locked link (BREATHE nested
+  out-of-fold FSS; PSOPT frozen FSS), for predicting response and for flagging non-response.
+- Both stages read only the cohorts and depend on no other stage output. They were added after the
+  32-stage end-to-end run and executed into the same output directory; stage 14 was then re-run, and
+  every previously published file was unchanged.
+
 ### Unchanged
 Every primary result reproduces exactly: `fss_primary_results.csv`, `fss_permutation.csv`, the locked
 link, and Tables S4A, S5A–S5C and S7A are byte-identical to 1.0.0.

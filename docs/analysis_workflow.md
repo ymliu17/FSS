@@ -19,6 +19,7 @@ a `b`/`c` suffix marks a detail analysis that supports the same reported result 
         +--> 04_run_internal_validation   nested LOSO + permutation nulls
         |                        |
         +--> 05_run_external_validation   PSOPT frozen + recalibrated
+        |        +--> 05c signature composition, 05d decision curve
         |                        |
         +--> 06_run_early_course          first 25% / 50% / full course
                                  |
@@ -109,6 +110,22 @@ Recalibration is **outcome-independent** — only the predictor mean and SD chan
 genuine external validation. `tests/test_external_locking.py` verifies this by permuting the external
 outcome and confirming the recalibrated parameters do not move.
 
+### 05c — `05c_run_signature_composition.py`
+
+Signature-composition sensitivity (Table S13). Under nested LOSO the positive slot alternates between
+the AU05 feature and `training_slope_session_iqr_AU24_std`, and bootstrap reselection of each AU is
+below 40% (`docs/reproducibility.md` §3.1). Scores three fixed compositions with the published
+equal-weight formula — published (AU10−, AU17−, AU05+), AU24 substituted for AU05, and AU10−, AU17−
+alone — in BREATHE and in PSOPT (frozen and recalibrated). The alternatives were defined after the
+signature was locked: a sensitivity analysis, not competing models.
+
+### 05d — `05d_run_decision_curve.py`
+
+Decision-curve analysis (Table S14, Figure S4). Net benefit of the locked FSS through the locked link
+at thresholds 0.05–0.95, against treat-all and treat-none, for predicting response and for flagging
+non-response (p = 1 − p_response). BREATHE uses the **nested out-of-fold** FSS, so the curve carries no
+selection optimism; PSOPT uses the frozen FSS. About 4 minutes (it runs the nested LOSO).
+
 ### 06 — `06_run_early_course.py`, `06b_run_early_course_detail.py`
 
 First 25%, first 50%, and full course. Features are **rebuilt from window-level data** for each
@@ -150,6 +167,8 @@ change-score form is written alongside as a sensitivity analysis.
 | `10b_make_figure3.py` | Figure 3 | Figure 3 |
 | `11_make_supplementary_figures.py` | Figures S1 and S3 | S1 and S3 **only** |
 | `12_make_supplementary_tables.py` | Tables S3, S4A–C, S7B | those tables |
+| `05c_run_signature_composition.py` | Table S13 | that table |
+| `05d_run_decision_curve.py` | Table S14, Figure S4 | those outputs |
 | `12b_make_table_s1.py` | Tables S1A, S1B | those tables |
 | `13_build_supplementary_document.py` | the Supplementary Information `.docx` (working dir only; not distributed) | assembly |
 

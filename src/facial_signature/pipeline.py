@@ -405,3 +405,107 @@ def collect_results(stage_rows: dict[str, list[dict[str, Any]]]) -> pd.DataFrame
     ordered = [by_name[k] for k in RESULT_ORDER if k in by_name]
     ordered += [r for r in flat if r["analysis"] not in RESULT_ORDER]
     return pd.DataFrame(ordered)
+
+
+# ----------------------------------------------- signature-composition sensitivity
+#: The feature that competes with the AU05 feature for the positive slot. Under nested
+#: LOSO the bidirectional-coverage rule fills that slot with one or the other.
+AU24_ALTERNATIVE = "training_slope_session_iqr_AU24_std"
+
+
+def composition_signatures(c: Cohorts) -> dict[str, tuple[list[str], dict[str, int]]]:
+    """Published signature, AU24 substituted for AU05, and the two negative features alone."""
+    f10, f17, f05 = c.features
+    d = c.directions
+    return {
+        "Published: AU10-, AU17-, AU05+": ([f10, f17, f05], dict(d)),
+        "Alternative: AU10-, AU17-, AU24+": ([f10, f17, AU24_ALTERNATIVE],
+                                              {f10: d[f10], f17: d[f17], AU24_ALTERNATIVE: 1}),
+        "Negative features only: AU10-, AU17-": ([f10, f17], {f10: d[f10], f17: d[f17]}),
+    }
+
+
+def _score(df: pd.DataFrame, ref: pd.DataFrame, feats, dirs) -> np.ndarray:
+    X = ref[feats].apply(pd.to_numeric, errors="coerce")
+    X = X.fillna(X.median())
+    return tc.facial_signature_score(df, feats=feats, mu=X.mean(), sd=X.std().replace(0, 1),
+                                     directions=dirs).to_numpy()
+
+
+def signature_composition(c: Cohorts) -> list[dict[str, Any]]:
+    """Fixed-signature AUROC in BREATHE and PSOPT (frozen and recalibrated) per composition.
+
+    Each alternative is scored exactly as the published signature: equal-weight mean of
+    direction-aligned z-scores. Frozen uses BREATHE scaling; recalibrated uses the PSOPT
+    predictor distribution alone. No PSOPT outcome enters either.
+    """
+    rows = []
+    for name, (feats, dirs) in composition_signatures(c).items():
+        dev = c.dev.dropna(subset=feats).reset_index(drop=True)
+        ext = c.ext.dropna(subset=feats).reset_index(drop=True)
+        y, ef = dev["ef_responder"].astype(int).to_numpy(), pd.to_numeric(dev["ef_change"]).to_numpy()
+        s = _score(dev, dev, feats, dirs)
+        lo, hi = bootstrap_auroc_ci(y, s)
+        row = dict(signature=name, n_features=len(feats), breathe_n=len(dev),
+                   breathe_auroc=roc_auc_score(y, s), breathe_lo=lo, breathe_hi=hi,
+                   breathe_rho=stats.spearmanr(s, ef)[0], psopt_n=len(ext))
+        yt, eft = ext["ef_responder"].astype(int).to_numpy(), pd.to_numeric(ext["ef_change"]).to_numpy()
+        for mode, ref in (("frozen", dev), ("recalibrated", ext)):
+            st = _score(ext, ref, feats, dirs)
+            lo, hi = bootstrap_auroc_ci(yt, st)
+            row |= {f"psopt_{mode}_auroc": roc_auc_score(yt, st), f"psopt_{mode}_lo": lo,
+                    f"psopt_{mode}_hi": hi, f"psopt_{mode}_rho": stats.spearmanr(st, eft)[0]}
+        rows.append(row)
+    return rows
+
+
+# ------------------------------------------------------------ decision-curve analysis
+DCA_THRESHOLDS = tuple(np.round(np.arange(0.05, 0.96, 0.05), 2))
+
+
+def net_benefit(y: np.ndarray, prob: np.ndarray, thresholds=DCA_THRESHOLDS) -> pd.DataFrame:
+    """Net benefit = TP/n - FP/n * pt/(1 - pt), with treat-all and treat-none references."""
+    y = np.asarray(y).astype(int)
+    n, prev = len(y), y.mean()
+    out = []
+    for pt in thresholds:
+        pred = prob >= pt
+        w = pt / (1 - pt)
+        out.append(dict(threshold=pt,
+                        model=((pred & (y == 1)).sum() - (pred & (y == 0)).sum() * w) / n,
+                        treat_all=prev - (1 - prev) * w, treat_none=0.0))
+    return pd.DataFrame(out)
+
+
+def decision_curve(c: Cohorts, nested_fss: np.ndarray, link) -> pd.DataFrame:
+    """Net benefit of the locked FSS + locked link, for predicting response and non-response.
+
+    BREATHE uses the nested out-of-fold FSS (no selection optimism); PSOPT uses the frozen
+    FSS. Both are mapped to probabilities through the locked development link; the
+    non-response probability is 1 - p. Flagging non-response is the intended use.
+    """
+    mu, sd = c.dev_scaling()
+    a, b = float(link.params[0]), float(link.params[1])
+    to_p = lambda f: 1.0 / (1.0 + np.exp(-(a + b * f)))
+    ok = ~np.isnan(nested_fss)
+    parts = []
+    for cohort, y, f in (("BREATHE (nested FSS)", c.y_dev[ok], nested_fss[ok]),
+                         ("PSOPT (frozen FSS)", c.y_ext, c.fss(c.ext, mu, sd))):
+        p = to_p(f)
+        for target, yy, pp in (("response", y, p), ("non-response", 1 - y, 1 - p)):
+            parts.append(net_benefit(yy, pp).assign(cohort=cohort, target=target, n=len(y),
+                                                    prevalence=float(np.mean(yy))))
+    return pd.concat(parts, ignore_index=True)
+
+
+def decision_curve_summary(dca: pd.DataFrame) -> pd.DataFrame:
+    """Thresholds at which the model beats both treat-all and treat-none."""
+    rows = []
+    for (cohort, target), g in dca.groupby(["cohort", "target"], sort=False):
+        win = g[(g.model > g.treat_all + 1e-9) & (g.model > 1e-9)].threshold
+        rows.append(dict(cohort=cohort, target=target, n=int(g.n.iloc[0]),
+                         prevalence=float(g.prevalence.iloc[0]),
+                         thresholds_beating_both=(f"{win.min():.2f}-{win.max():.2f}" if len(win) else "none"),
+                         n_thresholds_beating_both=int(len(win)),
+                         max_gain_over_best_reference=float((g.model - np.maximum(g.treat_all, 0)).max())))
+    return pd.DataFrame(rows)

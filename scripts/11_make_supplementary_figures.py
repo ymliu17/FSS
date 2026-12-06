@@ -62,31 +62,45 @@ pd.DataFrame(S2, columns=["cohort","analysis","interval_or_subgroup","initial_el
                           "exclusion_reason","required_variables"]).to_csv(OUT/"TableS2_participant_flow.csv", index=False)
 
 # ---------------- Table S6: incremental value ----------------
+# (A) primary analysis, full course: in-sample dR2 (stage 07, d1c_two_base) + fully nested
+#     cross-validated dR2 and dAUROC (stage 07, d1c_nested_incremental) + fixed-signature dAUROC;
+# (B) interval reconstruction, fixed signature (stage 07, d1c_early_incremental);
+# (C) PSOPT, locked FSS (stage 07b).
+def _ci(a, lo, hi, d=2):
+    return "" if pd.isna(a) else f"{a:.{d}f} ({lo:.{d}f} to {hi:.{d}f})"
+def _pf(p):
+    if pd.isna(p): return ""
+    return "<.001" if p < .001 else f"{p:.3f}".lstrip("0") if p < .01 else f"{p:.2f}".lstrip("0")
+S6_NAMES = ["Behavioral (fatigue change, accuracy, IIV-RT)", "Baseline (age, sex, education, ADSCT)", "Baseline + baseline EF"]
+two = pd.read_csv(AOUT/"D1c_incremental_two_base/d1c_two_base.csv")
+nest = pd.read_csv(AOUT/"D1c_incremental_two_base/d1c_nested_incremental.csv")
 e = pd.read_csv(AOUT/"D1c_incremental_two_base/d1c_early_incremental.csv")
-COV = {"session-process (fatigue+accuracy+IIV-RT)":"mean within-session fatigue change, mean task accuracy, IIV-RT",
-       "baseline-characteristics (age+sex+edu+adsct)":"age, sex, education years, ADSCT",
-       "baseline-characteristics + baseline EF":"age, sex, education years, ADSCT, baseline EF"}
-NAME = {"session-process (fatigue+accuracy+IIV-RT)":"Behavioral","baseline-characteristics (age+sex+edu+adsct)":"Baseline characteristics",
-        "baseline-characteristics + baseline EF":"Baseline characteristics + baseline EF"}
-INT = {"pct25%":"first 25%","pct50%":"first 50%","full":"full course"}
-rows=[]
-for _,r in e.iterrows():
-    key=r["base_model"].rsplit(" @ ",1)[0]
-    Fstat=(r["incr_R2"]/1)/((1-r["plus_facial_R2"])/(r["n"]-(3 if "session-process" in key else (4 if "+ baseline EF" not in key else 5))-2))
-    rows.append({"cohort":"BREATHE","interval":INT[r["window"]],"base_model":NAME[key],"covariates":COV[key],
-      "n":int(r["n"]),"base_R2":round(r["base_R2"],3),"R2_with_FSS":round(r["plus_facial_R2"],3),
-      "delta_R2":round(r["incr_R2"],3),"partial_F":round(Fstat,2),
-      "partial_F_p":("<0.001" if r["partial_F_p"]<0.001 else f"{r['partial_F_p']:.3f}"),
-      "base_auroc":round(r["base_auroc"],3),"auroc_with_FSS":round(r["plus_facial_auroc"],3),
-      "delta_auroc":round(r["dAUROC"],3),"delta_auroc_ci95":f"{r['dAUROC_lo']:.2f} to {r['dAUROC_hi']:.2f}"})
-e4=pd.read_csv(AOUT/"E4_external_incremental/e4_incremental_models.csv").set_index("model")
-rows.append({"cohort":"PSOPT","interval":"full course","base_model":"Baseline characteristics + baseline EF (external)",
-  "covariates":"age, sex, education, baseline EF (ADSCT and behavioral measures unavailable)",
-  "n":int(pd.read_csv(AOUT/"E4_external_incremental/e4_partial_correlation.csv").query("model == 'partial'")["n"].iloc[0]),
-  "base_R2":round(e4.loc["M0 covariates","R2"],3),"R2_with_FSS":round(e4.loc["M2 cov+FSS","R2"],3),
-  "delta_R2":round(e4.loc["delta","R2"],3),"partial_F":"[not stored]","partial_F_p":f"{e4.loc['partialF_p','R2']:.3f}",
-  "base_auroc":round(e4.loc["M0 covariates","nested_auroc"],3),"auroc_with_FSS":round(e4.loc["M2 cov+FSS","nested_auroc"],3),
-  "delta_auroc":round(e4.loc["delta","nested_auroc"],3),"delta_auroc_ci95":"[not stored; exploratory]"})
+rows = []
+for i_, nm in enumerate(S6_NAMES):
+    p_, a_ = two.iloc[i_], nest.iloc[i_]
+    assert int(p_["n"]) == int(a_["n"]), "stage-07 outputs disagree on the analysis sample"
+    rows.append({"Section": "A. BREATHE, full course, primary analysis", "Base model": nm, "N": int(p_["n"]),
+                 "In-sample ΔR² (partial-F P)": f"{p_['incr_R2']:.3f} ({_pf(p_['partial_F_p'])})",
+                 "Cross-validated ΔR², nested (95% CI)": _ci(a_["dR2cv_nested"], a_["dR2cv_nested_lo"], a_["dR2cv_nested_hi"], 3),
+                 "Base AUROC": f"{p_['base_auroc']:.2f}",
+                 "ΔAUROC, fixed signature (95% CI)": _ci(p_["dAUROC"], p_["dAUROC_lo"], p_["dAUROC_hi"]),
+                 "ΔAUROC, fully nested (95% CI)": _ci(a_["dAUROC_nested"], a_["dAUROC_nested_lo"], a_["dAUROC_nested_hi"])})
+INT = {"pct25%": "first 25%", "pct50%": "first 50%", "full": "full course"}
+for _, r in e.iterrows():
+    k = 0 if r["base_model"].startswith("session") else 2 if "baseline EF" in r["base_model"] else 1
+    rows.append({"Section": "B. BREATHE, interval reconstruction (fixed signature)",
+                 "Base model": f"{S6_NAMES[k]} — {INT.get(r['window'], r['window'])}", "N": int(r["n"]),
+                 "In-sample ΔR² (partial-F P)": f"{r['incr_R2']:.3f} ({_pf(r['partial_F_p'])})",
+                 "Cross-validated ΔR², nested (95% CI)": "", "Base AUROC": f"{r['base_auroc']:.2f}",
+                 "ΔAUROC, fixed signature (95% CI)": _ci(r["dAUROC"], r["dAUROC_lo"], r["dAUROC_hi"]),
+                 "ΔAUROC, fully nested (95% CI)": ""})
+e4 = pd.read_csv(AOUT/"E4_external_incremental/e4_incremental_models.csv").set_index("model")
+n_e4 = int(pd.read_csv(AOUT/"E4_external_incremental/e4_partial_correlation.csv").query("model == 'partial'")["n"].iloc[0])
+rows.append({"Section": "C. PSOPT, locked FSS (external)", "Base model": "Age, sex, education, baseline EF", "N": n_e4,
+             "In-sample ΔR² (partial-F P)": f"{e4.loc['delta','R2']:.3f} ({_pf(e4.loc['partialF_p','R2'])})",
+             "Cross-validated ΔR², nested (95% CI)": "", "Base AUROC": f"{e4.loc['M0 covariates','nested_auroc']:.2f}",
+             "ΔAUROC, fixed signature (95% CI)": f"{e4.loc['delta','nested_auroc']:.2f} (CI not estimated)",
+             "ΔAUROC, fully nested (95% CI)": "not applicable (signature locked)"})
 pd.DataFrame(rows).to_csv(OUT/"TableS6_incremental_value.csv", index=False)
 
 # ---------------- Table S7A: task robustness ----------------
@@ -148,6 +162,7 @@ axC.hist(bwin,bins=20,color=BR,alpha=0.75,label=f"BREATHE (median {bwin.median()
 axC.hist(pwin,bins=20,color=PS,alpha=0.65,label=f"PSOPT (median {pwin.median():.0f})")
 axC.set_xlabel("Valid 120-s windows per participant"); axC.set_ylabel("Participants")
 axC.legend(fontsize=10.5,frameon=False); axC.spines[["top","right"]].set_visible(False)
+axC.text(-0.18,1.06,"C",transform=axC.transAxes,fontsize=21,fontweight="bold")
 fig.savefig(FIG/"figureS1.png",dpi=300,bbox_inches="tight"); fig.savefig(FIG/"figureS1.pdf",bbox_inches="tight"); plt.close(fig)
 
 # Figure S2 is drawn ONLY by 10_make_main_figures.py (FSS permutation nulls and calibration).
@@ -174,17 +189,18 @@ axes[0].text(-0.14,1.06,"A",transform=axes[0].transAxes,fontsize=21,fontweight="
 c1=pd.read_csv(AOUT/"C_batch3/c1_arm_interaction.csv")
 import ast
 slopes=ast.literal_eval(c1.loc[0,"arm_specific_FSS_slopes"])
-labs=[f"Arm {k}\n(n={v[3]})" for k,v in slopes.items()]; est=[v[0] for v in slopes.values()]
+ARM_NAME={1:"CCT+RFB",2:"CCT+IR",3:"IR"}
+labs=[f"{ARM_NAME.get(int(k), k)}\n(n={v[3]})" for k,v in slopes.items()]; est=[v[0] for v in slopes.values()]
 lo=[v[1] for v in slopes.values()]; hi=[v[2] for v in slopes.values()]
 yv=np.arange(len(labs))[::-1]
 axes[1].errorbar(est,yv,xerr=[np.array(est)-lo,np.array(hi)-np.array(est)],fmt="o",color=BR,ms=11,capsize=5,lw=2.2)
 c1s=pd.read_csv(AOUT/"C_batch3/c1_status_interaction.csv")
 axes[1].axvline(0,color=GRAY,lw=1.4,ls="--")
 axes[1].set_yticks(yv); axes[1].set_yticklabels(labs,fontsize=12)
-axes[1].set_xlabel("Arm-specific FSS association with baseline-adjusted EF change (standardised β, 95% CI)")
+axes[1].set_xlabel("Arm-specific FSS association with\nbaseline-adjusted EF change (standardised β, 95% CI)")
 axes[1].set_ylim(-0.7,len(labs)-0.3)
 axes[1].text(0.98,0.04,f"FSS x arm interaction p = {c1.loc[0,'FSSxarm_omnibus_p']:.3f}\n"
-    f"FSS x cognitive status (arm 1) p = {c1s.loc[0,'FSSxstatus_omnibus_p']:.3f}\nExploratory; underpowered for interaction",
+    f"FSS x cognitive status (CCT+RFB) p = {c1s.loc[0,'FSSxstatus_omnibus_p']:.3f}\nExploratory; underpowered for interaction",
     transform=axes[1].transAxes,ha="right",va="bottom",fontsize=11,style="italic")
 axes[1].spines[["top","right"]].set_visible(False); axes[1].grid(True,color="#e8e8e8",lw=0.7); axes[1].set_axisbelow(True)
 axes[1].text(-0.14,1.06,"B",transform=axes[1].transAxes,fontsize=21,fontweight="bold")

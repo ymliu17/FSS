@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stage 5c -- signature-composition sensitivity (Table S13).
+"""Stage 5c -- signature-composition sensitivity (Table S12).
 
 The positive slot of the signature is filled by the bidirectional-coverage rule. Under
 nested LOSO it alternates between the AU05 feature and an AU24 feature, and bootstrap
@@ -61,7 +61,7 @@ def main() -> None:
         "PSOPT recalibrated AUROC (95% CI)": [_ci(*v) for v in raw[["psopt_recalibrated_auroc", "psopt_recalibrated_lo", "psopt_recalibrated_hi"]].values],
         "PSOPT recalibrated rho": raw.psopt_recalibrated_rho.map("{:.2f}".format),
     })
-    out = OUT / "TableS13_signature_composition.csv"
+    out = OUT / "TableS12_signature_composition.csv"
     table.to_csv(out, index=False)
     for p in (out, OUT / "signature_composition_raw.csv"):
         _RUN.note_output(p)

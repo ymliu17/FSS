@@ -1,0 +1,19 @@
+Course fraction,Characteristic,Retained,Excluded,P
+first 25%,"Age, y",72.89,70.69,.31
+first 25%,Female,66%,53%,.40
+first 25%,"Education, y",15.98,15.75,.75
+first 25%,MoCA,24.80,24.53,.54
+first 25%,MCI,66%,75%,.57
+first 25%,Baseline EF,7.59,7.79,.39
+first 25%,EF change,0.17,0.27,.28
+first 25%,EF responder,61%,71%,.58
+first 25%,Total sessions with usable video,7.45,4.65,<.001
+first 50%,"Age, y",72.67,69.40,.38
+first 50%,Female,63%,67%,1.00
+first 50%,"Education, y",16.01,14.80,.28
+first 50%,MoCA,24.82,23.83,.20
+first 50%,MCI,66%,100%,.17
+first 50%,Baseline EF,7.59,8.11,.22
+first 50%,EF change,0.18,0.37,.29
+first 50%,EF responder,62%,67%,1.00
+first 50%,Total sessions with usable video,7.18,3.17,<.001

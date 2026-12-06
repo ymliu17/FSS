@@ -1,0 +1,9 @@
+Scope,Measure,n_CU,"CU, median (IQR)",n_MCI,"MCI, median (IQR)",P
+All arms,FSS (fixed),28,0.324 (-0.192-0.823),59,-0.108 (-0.665-0.322),.02
+All arms,sd_early_late_change_AU10_mean,28,0.062 (0.049-0.093),59,0.082 (0.054-0.104),.08
+All arms,sd_session_sd_AU17_mean,28,0.008 (0.005-0.011),59,0.010 (0.008-0.015),.10
+All arms,median_session_median_AU05_mean,28,0.392 (0.378-0.425),59,0.383 (0.355-0.409),.06
+CCT+RFB arm only (both groups enrolled),FSS (fixed),28,0.324 (-0.192-0.823),23,0.020 (-0.509-0.374),.14
+CCT+RFB arm only (both groups enrolled),sd_early_late_change_AU10_mean,28,0.062 (0.049-0.093),23,0.082 (0.062-0.096),.15
+CCT+RFB arm only (both groups enrolled),sd_session_sd_AU17_mean,28,0.008 (0.005-0.011),23,0.009 (0.007-0.013),.63
+CCT+RFB arm only (both groups enrolled),median_session_median_AU05_mean,28,0.392 (0.378-0.425),23,0.378 (0.360-0.400),.05

@@ -281,3 +281,25 @@ def test_decision_curve_uses_the_locked_link(cohorts):
     # response and non-response curves share n; prevalences sum to one
     g = dca.groupby(["cohort", "target"]).prevalence.first().unstack()
     assert np.allclose(g.sum(axis=1), 1.0)
+
+
+def test_every_cited_table_is_published():
+    """Table 1 and every supplementary table cited in the manuscript has a published CSV."""
+    have = {p.name.split("_")[1] for p in (repo_root() / "results/tables").glob("table_*.csv")}
+    need = {"1", "s1a", "s1b", "s2", "s3", "s4a", "s4b", "s4c", "s5a", "s5b", "s5c", "s6", "s7a", "s7b",
+            "s8", "s9a", "s9b", "s9c", "s10", "s11a", "s11b", "s12", "s13"}
+    assert not need - have, f"missing published tables: {sorted(need - have)}"
+
+
+@requires_data
+def test_participant_tables_match_the_primary_samples(cohorts):
+    from facial_signature import participants as pt
+    from facial_signature.paths import ROOT
+    missing = [f for f in (pt.BREATHE_MASTER, pt.PSOPT_GROUPS) if not (ROOT / f).is_file()]
+    if missing:
+        pytest.skip(f"needs outputs of earlier stages (preprocessing/export_master_table, 09b): {missing}")
+    bt, ps = pt.breathe(cohorts), pt.psopt(cohorts)
+    assert len(bt) == 87 and len(ps) == 39
+    assert (ps["mci"] == 1).all(), "all PSOPT participants have MCI"
+    assert not (ps["education"] == 999).any(), "999 (unknown education) must be missing"
+    assert bt["arm"].notna().all() and ps["arm"].notna().all()

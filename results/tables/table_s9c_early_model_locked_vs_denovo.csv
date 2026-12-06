@@ -1,0 +1,13 @@
+Analysis,N,AUROC (95% CI),Spearman ρ,Selected features
+BREATHE 25% locked signature (published pipeline),71,0.67 (0.54 to 0.79),+0.31,"AU10, AU17, AU05 (locked)"
+BREATHE 50% locked signature (published pipeline),82,0.76 (0.65 to 0.86),+0.44,"AU10, AU17, AU05 (locked)"
+BREATHE full locked signature (published pipeline),88,0.78 (0.69 to 0.88),+0.47,"AU10, AU17, AU05 (locked)"
+"PSOPT 25% locked signature, recalibrated (published pipeline)",39,0.74 (0.52 to 0.92),+0.35,"AU10, AU17, AU05 (locked)"
+"PSOPT 50% locked signature, recalibrated (published pipeline)",39,0.79 (0.61 to 0.94),+0.32,"AU10, AU17, AU05 (locked)"
+"PSOPT full locked signature, recalibrated (published pipeline)",39,0.79 (0.60 to 0.94),+0.32,"AU10, AU17, AU05 (locked)"
+BREATHE first 25% de-novo nested,80,0.66 (0.53 to 0.77),+0.28,AU06+AU15+AU20
+"PSOPT first 25% early signature, frozen (BREATHE-early scaling)",39,0.43 (0.20 to 0.67),+0.00,mean_session_iqr_AU06_mean+median_session_iqr_AU20_mean+median_session_min_AU15_mean
+"PSOPT first 25% early signature, recalibrated",39,0.44 (0.21 to 0.68),-0.06,mean_session_iqr_AU06_mean+median_session_iqr_AU20_mean+median_session_min_AU15_mean
+BREATHE first 50% de-novo nested,84,0.74 (0.63 to 0.85),+0.35,AU05+AU06+AU20
+"PSOPT first 50% early signature, frozen (BREATHE-early scaling)",39,0.59 (0.37 to 0.80),+0.03,median_session_sd_AU20_mean+mean_session_iqr_AU06_mean+median_session_median_AU05_mean
+"PSOPT first 50% early signature, recalibrated",39,0.59 (0.37 to 0.80),-0.00,median_session_sd_AU20_mean+mean_session_iqr_AU06_mean+median_session_median_AU05_mean

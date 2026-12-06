@@ -1,0 +1,7 @@
+Analysis,N,AUROC (95% CI),Spearman ρ (P)
+"PSOPT first 8 sessions, recalibrated",39,0.79 (0.62 to 0.94),+0.32 (.05)
+"PSOPT first 8 sessions, frozen (BREATHE full-course interval scaling)",39,0.83 (0.67 to 0.95),+0.37 (.02)
+"PSOPT 8 evenly spaced sessions, recalibrated",39,0.82 (0.66 to 0.95),+0.41 (.010)
+"PSOPT 8 evenly spaced sessions, frozen (BREATHE full-course interval scaling)",39,0.79 (0.64 to 0.93),+0.35 (.03)
+"PSOPT all sessions (reference), recalibrated",39,0.79 (0.60 to 0.94),+0.32 (.04)
+"PSOPT all sessions (reference), frozen (BREATHE full-course interval scaling)",39,0.77 (0.60 to 0.92),+0.30 (.07)

@@ -1,5 +1,38 @@
 # Version history
 
+## 1.1.1 — 2026-12-06 — every table in the revised Supplementary Information is reproducible
+
+### Added
+- **Stage 04c** (Table S8): responder-definition sensitivity — EF change > 0.2 and > 0.5 SD of
+  baseline EF and the Jacobson–Truax reliable change index > 1.0 and > 1.645.
+- **Stage 06c** (Tables S9A–C, S10): sessions used at each interval, participants excluded at shorter
+  intervals versus those retained, a de novo early-session model with nested selection on early data,
+  and PSOPT restricted to its first 8 or 8 evenly spaced sessions.
+- **Stage 09c** (Tables 1, S11A, S11B): subgroup performance with FSS × subgroup interactions, cognitively
+  unimpaired versus MCI participants, and participant characteristics by cohort and cognitive status.
+- `facial_signature.participants`: the participant-level analysis tables these stages share (kept in
+  memory; nothing participant-level is written to `results/`).
+
+These analyses were first run in a separate revision workspace; every new table reproduces that
+workspace's output exactly.
+
+### Changed
+- **Table numbering follows the revised manuscript.** The signature-composition table is now
+  **Table S12** (was S13 in 1.1.0) and the decision-curve table **Table S13** (was S14); published
+  files renamed accordingly. Figure S4 is unchanged.
+- **Table S6** now has three sections: (A) primary analysis with in-sample ΔR², the fully nested
+  cross-validated ΔR² and ΔAUROC, and the fixed-signature ΔAUROC; (B) interval reconstruction; (C) PSOPT.
+- **Figure S1** labels its third panel (C). **Figure S3B** names the arms (CCT+RFB, CCT+IR, IR) and
+  wraps the x-axis label, which was clipped.
+- Stage 13's draft Supplementary Information corrects the recording summary to a median of 154 valid
+  windows (IQR 118–175) across a median of 7 sessions (IQR 6–8), the values Figure S1 plots. Stage 13
+  remains a working draft and is not the submitted Supplementary Information.
+- Stage ownership tables in `README.md` and `docs/analysis_workflow.md` corrected (stage 11 also writes
+  Tables S2, S6 and S7A; stage 10 writes Figure S2 and Tables S5A–S5C).
+
+### Unchanged
+All primary results, and every published file not listed above, are byte-identical to 1.1.0.
+
 ## 1.1.0 — 2026-12-04 — every stage runs end to end; corrections for the npj revision
 
 ### The whole pipeline now runs from a clean checkout

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stage 5d -- decision-curve analysis of the locked FSS (Table S14, Figure S4).
+"""Stage 5d -- decision-curve analysis of the locked FSS (Table S13, Figure S4).
 
 Net benefit = TP/n - FP/n x pt/(1 - pt) across threshold probabilities 0.05-0.95, compared
 with treat-all and treat-none. Probabilities come from the locked two-parameter link
@@ -82,7 +82,7 @@ def main() -> None:
         "n_thresholds_beating_both": "Thresholds (of 19) where FSS exceeds both references",
         "max_gain_over_best_reference": "Largest net-benefit gain over the better reference",
     }).round(3)
-    out = OUT / "TableS14_decision_curve.csv"
+    out = OUT / "TableS13_decision_curve.csv"
     table.to_csv(out, index=False)
     for p in (grid, out):
         _RUN.note_output(p)

@@ -181,8 +181,8 @@ P("This yields exactly 4 x 12 x 23 x 2 = 2,208 participant-level candidate featu
   "all head-pose channels a priori and any AU channel whose window-level output was near-constant "
   "(robust 1st-99th-percentile range below 0.10), which flagged AU11 as saturated. Removing these four "
   "channels excluded 4 x 96 = 384 features, leaving 1,824 eligible AU features. Overall 80.7% of BREATHE "
-  "windows were valid, giving a median of 155 valid windows per participant (IQR 118-175) across a median "
-  "of 8 sessions; PSOPT gave a median of 359 valid windows (IQR 326-404) across a median of 18 sessions. "
+  "windows were valid, giving a median of 154 valid windows per participant (IQR 118-175) across a median "
+  "of 7 sessions (IQR 6-8); PSOPT gave a median of 359 valid windows (IQR 326-404) across a median of 18 sessions. "
   "The complete feature dictionary is provided as Table S3.")
 P("For the intervention-course interval analyses, the three selected feature definitions and their "
   "direction alignment were held fixed and recomputed from a participant-specific subset of sessions "

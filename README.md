@@ -173,17 +173,21 @@ Full sequence:
 | 02 | `02_run_quality_control.py` | participant flow, recording quality |
 | 03 | `03_develop_fss.py` | fixed-signature development, the locked link |
 | 04 | `04_run_internal_validation.py` | nested LOSO, permutation nulls |
+| 04c | `04c_run_responder_definitions.py` | responder-definition sensitivity (Table S8) |
 | 05 | `05_run_external_validation.py` | PSOPT frozen and recalibrated |
-| 05c | `05c_run_signature_composition.py` | signature-composition sensitivity (Table S13) |
-| 05d | `05d_run_decision_curve.py` | decision-curve analysis (Table S14, Figure S4) |
+| 05c | `05c_run_signature_composition.py` | signature-composition sensitivity (Table S12) |
+| 05d | `05d_run_decision_curve.py` | decision-curve analysis (Table S13, Figure S4) |
 | 06 | `06_run_early_course.py` | first 25% / 50% / full course |
+| 06c | `06c_run_early_course_sensitivity.py` | early-course composition, de novo early model, course-length matching (Tables S9, S10) |
 | 07 | `07_run_incremental_analyses.py` | incremental value over base models |
 | 08 | `08_run_task_robustness.py` | leave-one-task-out, single task |
 | 09 | `09_run_heterogeneity.py` | intervention arm, cognitive status |
-| 10 | `10_make_main_figures.py` | Figures 2 and 3 |
-| 11 | `11_make_supplementary_figures.py` | Figures S1 and S3 |
-| 12 | `12_make_supplementary_tables.py` | Tables S1–S7 (S13 and S14 come from 05c and 05d) |
-| 13 | `13_build_supplementary_document.py` | the Supplementary Information document (working dir; not distributed) |
+| 09c | `09c_run_subgroups.py` | subgroups, CU vs MCI, participant characteristics (Tables 1, S11) |
+| 10 | `10_make_main_figures.py` | Figures 2 and S2, Tables S5A–S5C |
+| 10b | `10b_make_figure3.py` | Figure 3 |
+| 11 | `11_make_supplementary_figures.py` | Figures S1 and S3, Tables S2, S6, S7A |
+| 12 | `12_make_supplementary_tables.py` | Tables S3, S4A–S4C, S7B |
+| 13 | `13_build_supplementary_document.py` | a draft Supplementary Information document (working dir; not distributed, not the submitted SI) |
 | 14 | `14_collect_published_results.py` | copies the curated subset into `results/` |
 
 Stages carry `b` suffixes for detail analyses (e.g. `04b`) and live in `sensitivity/` when they

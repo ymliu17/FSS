@@ -130,7 +130,7 @@ participants, so high fold-to-fold agreement is expected and is not evidence of 
 The *identity* of the selected features is therefore not stable under resampling; the predictive
 performance is (nested AUROC 0.77; the full-pipeline permutation null re-runs selection and so prices
 this instability in). Stage 05c shows why: replacing the AU05 feature with its AU24 competitor, or
-dropping the positive feature, leaves performance largely unchanged (Table S13).
+dropping the positive feature, leaves performance largely unchanged (Table S12).
 
 ### 3.2 Two values are hard-coded rather than computed
 

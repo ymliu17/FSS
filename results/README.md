@@ -8,7 +8,7 @@ on every test run by `tests/test_expected_outputs.py`.
 |---|---|
 | `final_metrics/` | primary results, permutation nulls, the locked link, and the per-analysis aggregate metrics behind the supplementary tables |
 | `figures/` | Figures 2, 3 and S1–S4, plus the standalone Figure 2 panels (PDF and 300-dpi PNG) |
-| `tables/` | Tables S1A–S7B, S13 and S14 as CSV |
+| `tables/` | Table 1 and Tables S1A–S13 as CSV (Table S3 is also distributed as a spreadsheet with the Supplementary Information) |
 
 ## Headline files
 

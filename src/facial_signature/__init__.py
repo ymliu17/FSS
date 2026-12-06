@@ -23,7 +23,7 @@ so that each analysis stage has an obvious import location. They re-export, and
 never reimplement, the functions in ``core``.
 """
 
-__version__ = "1.1.0"
+__version__ = "1.1.1"
 
 FSS_FEATURES = (
     "training_sd_early_late_change_AU10_mean",

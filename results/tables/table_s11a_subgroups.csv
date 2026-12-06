@@ -1,0 +1,15 @@
+Cohort,Subgroup,Level,N (responders),"AUROC, nested (95% CI)","AUROC, fixed (95% CI)",Spearman ρ,FSS × subgroup P,"AUROC, frozen (95% CI)"
+BREATHE,Sex,Female,55 (30),0.81 (0.68 to 0.91),0.83 (0.72 to 0.93),+0.65,.09,
+BREATHE,Sex,Male,32 (24),0.74 (0.53 to 0.92),0.77 (0.56 to 0.94),+0.23,.09,
+BREATHE,Age,<75 y,53 (31),0.77 (0.64 to 0.89),0.80 (0.68 to 0.91),+0.52,.67,
+BREATHE,Age,>=75 y,34 (23),0.81 (0.66 to 0.95),0.84 (0.69 to 0.96),+0.52,.67,
+BREATHE,Education,<=16 y,57 (42),0.82 (0.70 to 0.93),0.84 (0.71 to 0.94),+0.43,.38,
+BREATHE,Education,>16 y,30 (12),0.66 (0.40 to 0.89),0.69 (0.44 to 0.91),+0.46,.38,
+BREATHE,Cognitive status,Cognitively unimpaired,28 (16),0.83 (0.67 to 0.97),0.85 (0.70 to 0.98),+0.60,.73,
+BREATHE,Cognitive status,MCI,59 (38),0.79 (0.65 to 0.91),0.82 (0.69 to 0.93),+0.51,.73,
+PSOPT,Sex,Female,22 (16),,,+0.04,.12,0.71 (0.44 to 0.93)
+PSOPT,Sex,Male,17 (11),,,+0.50,.12,0.83 (0.56 to 1.00)
+PSOPT,Age,<75 y,18 (14),,,-0.01,.11,0.71 (0.40 to 0.98)
+PSOPT,Age,>=75 y,21 (13),,,+0.65,.11,0.88 (0.65 to 1.00)
+PSOPT,Education,<=16 y,22 (14),,,+0.35,.60,0.80 (0.59 to 0.99)
+PSOPT,Education,>16 y,16 (12),,,+0.31,.60,0.69 (0.13 to 1.00)
